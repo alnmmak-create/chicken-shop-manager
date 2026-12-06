@@ -311,7 +311,20 @@ function renderPOS() {
   renderCart();
 }
 
-function addToCart(id) { const p = getProd(id); const stepEl = document.getElementById('step-selector'); const step = stepEl ? parseFloat(stepEl.value) : 1; if (p.stock < step) return toast(`⚠️ ${t('stock')} ${p.stock}`); const item = cart.find(c => c.id === id); if (item) { if (item.qty + step > p.stock) return toast('⚠️ Max stock'); item.qty = Number((item.qty + step).toFixed(2)); } else { cart.push({ id, qty: step, price: p.price, cost: p.cost }); } renderCart(); }
+function addToCart(id) { 
+  const p = getProd(id); 
+  const stepEl = document.getElementById('step-selector'); 
+  const step = stepEl ? parseFloat(stepEl.value) : 1; 
+  if (p.stock < step) return toast(`⚠️ ${t('stock')} ${p.stock}`); 
+  const item = cart.find(c => c.id === id); 
+  if (item) { 
+    if (item.qty + step > p.stock) return toast('⚠️ Max stock'); 
+    item.qty = Number((item.qty + step).toFixed(2)); 
+  } else { 
+    cart.push({ id, qty: step, price: p.price, cost: p.cost }); 
+  } 
+  renderCart(); 
+}
 
 function renderCart() {
   const panel = document.getElementById('cart-panel'); const itemsDiv = document.getElementById('cart-items'); const totalSpan = document.getElementById('cart-total');
@@ -468,32 +481,109 @@ async function saveSettings() {
   DB.meta.shopPhone = document.getElementById('set-shop-phone').value || '';
   DB.meta.adminPass = document.getElementById('set-admin-pass').value || '2003';
   await saveToCloud("settings", "main", DB.meta);
-  document.getElementById('ui-shop-name').textContent = DB.meta.name; toast('✅ ' + t('success'));
+  document.getElementById('ui-shop-name').textContent = DB.meta.name; 
+  toast('✅ ' + t('success'));
 }
 
-function showModal(html) { document.getElementById('modal-content').innerHTML = html; document.getElementById('modal-container').classList.add('active'); }
-function closeModal() { document.getElementById('modal-container').classList.remove('active'); }
+function showModal(html) { 
+  document.getElementById('modal-content').innerHTML = html; 
+  document.getElementById('modal-container').classList.add('active'); 
+}
 
-function printReceiptById(id) { const sale = DB.sales.find(s => s.id === id); if (sale) printReceipt(sale); }
+function closeModal() { 
+  document.getElementById('modal-container').classList.remove('active'); 
+}
+
+function printReceiptById(id) { 
+  const sale = DB.sales.find(s => s.id === id); 
+  if (sale) printReceipt(sale); 
+}
+
 function printReceipt(sale) {
-  const printArea = document.getElementById('print-area'); const cust = sale.customerId ? getCust(sale.customerId) : (sale.custName ? { name: sale.custName } : null); const dateStr = new Date(sale.date).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US');
-  let itemsHtml = sale.items.map(i => { const p = getProd(i.id); return `<tr><td>${p.name}</td><td>${i.qty}</td><td>${i.price}</td><td>${i.qty * i.price}</td></tr>`; }).join('');
-  printArea.innerHTML = `<div style="text-align:center; margin-bottom:20px;"><h2 style="margin:0;">${DB.meta.name}</h2><p style="margin:5px 0;">${t('invNo')}: ${sale.id}</p><p style="margin:5px 0;">${dateStr}</p>${cust ? `<p style="margin:5px 0;">${t('cust')}: ${cust.name}</p>` : ''}</div><table style="width:100%; border-collapse:collapse; text-align:center; font-size:14px;"><thead><tr style="border-bottom:1px solid #000;"><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${itemsHtml}</tbody></table><div style="text-align:left; margin-top:20px; font-size:16px; font-weight:bold;">${sale.discount > 0 ? `<p>Discount: -${fmt(sale.discount)}</p>` : ''}${sale.delivery > 0 ? `<p>Delivery: +${fmt(sale.delivery)}</p>` : ''}<p>${t('total')}: ${fmt(sale.total)}</p><p>Paid: ${fmt(sale.paid)}</p><p>Remaining: ${fmt(sale.total - sale.paid)}</p></div><div style="text-align:center; margin-top:30px; font-size:12px;"><p>Thank You!</p></div>`;
+  const printArea = document.getElementById('print-area'); 
+  const cust = sale.customerId ? getCust(sale.customerId) : (sale.custName ? { name: sale.custName } : null); 
+  const dateStr = new Date(sale.date).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US');
+  
+  let itemsHtml = sale.items.map(i => { 
+    const p = getProd(i.id); 
+    return `<tr><td>${p.name}</td><td>${i.qty}</td><td>${i.price}</td><td>${i.qty * i.price}</td></tr>`; 
+  }).join('');
+  
+  printArea.innerHTML = `
+    <div style="text-align:center; margin-bottom:20px;">
+      <h2 style="margin:0;">${DB.meta.name}</h2>
+      <p style="margin:5px 0;">${t('invNo')}: ${sale.id}</p>
+      <p style="margin:5px 0;">${dateStr}</p>
+      ${cust ? `<p style="margin:5px 0;">${t('cust')}: ${cust.name}</p>` : ''}
+    </div>
+    <table style="width:100%; border-collapse:collapse; text-align:center; font-size:14px;">
+      <thead><tr style="border-bottom:1px solid #000;"><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+      <tbody>${itemsHtml}</tbody>
+    </table>
+    <div style="text-align:left; margin-top:20px; font-size:16px; font-weight:bold;">
+      ${sale.discount > 0 ? `<p>Discount: -${fmt(sale.discount)}</p>` : ''}
+      ${sale.delivery > 0 ? `<p>Delivery: +${fmt(sale.delivery)}</p>` : ''}
+      <p>${t('total')}: ${fmt(sale.total)}</p>
+      <p>Paid: ${fmt(sale.paid)}</p>
+      <p>Remaining: ${fmt(sale.total - sale.paid)}</p>
+    </div>
+    <div style="text-align:center; margin-top:30px; font-size:12px;"><p>Thank You!</p></div>
+  `;
   window.print();
 }
 
-function exportData() { const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(a.href); toast('✅'); }
-function importData(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = e => { try { const imported = JSON.parse(e.target.result); if (imported.products && imported.sales) { if(confirm(t('confirmDel'))) { DB = imported; saveDB(); location.reload(); } } else alert('Invalid file!'); } catch (err) { alert('Error reading file.'); } }; reader.readAsText(file); }
-function wipeData() { if(confirm('سيتم حذف البيانات المحلية فقط. السحابة آمنة.')) { localStorage.clear(); location.reload(); } }
-function saveDB() { try { localStorage.setItem('fruj_system_db', JSON.stringify(DB)); } catch(e) {} }
+function exportData() { 
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" }); 
+  const a = document.createElement('a'); 
+  a.href = URL.createObjectURL(blob); 
+  a.download = `backup_${todayStr()}.json`; 
+  a.click(); 
+  URL.revokeObjectURL(a.href); 
+  toast('✅'); 
+}
+
+function importData(event) { 
+  const file = event.target.files[0]; 
+  if (!file) return; 
+  const reader = new FileReader(); 
+  reader.onload = e => { 
+    try { 
+      const imported = JSON.parse(e.target.result); 
+      if (imported.products && imported.sales) { 
+        if(confirm(t('confirmDel'))) { 
+          DB = imported; 
+          saveDB(); 
+          location.reload(); 
+        } 
+      } else alert('Invalid file!'); 
+    } catch (err) { 
+      alert('Error reading file.'); 
+    } 
+  }; 
+  reader.readAsText(file); 
+}
+
+function wipeData() { 
+  if(confirm('سيتم حذف البيانات المحلية فقط. السحابة آمنة.')) { 
+    localStorage.clear(); 
+    location.reload(); 
+  } 
+}
+
+function saveDB() { 
+  try { 
+    localStorage.setItem('fruj_system_db', JSON.stringify(DB)); 
+  } catch(e) {} 
+}
 
 window.onload = () => {
   try {
     if (localStorage.getItem('fruj_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
-    document.documentElement.lang = currentLang; document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = currentLang; 
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     
-    listenToCloud();
+    listenToCloud(); // تشغيل الاتصال بالسحابة
     setTimeout(() => { seedInitialData(); }, 2000); // إضافة منتجات تلقائية بعد ثانيتين إذا كانت القاعدة فارغة
     
     const isCustomerView = window.location.hash === '#customer';
