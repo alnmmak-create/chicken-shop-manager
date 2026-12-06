@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#E8590C">
-<title>نظام إدارة المحل - فروج الشام</title>
-<link rel="manifest" href='data:application/manifest+json,{"name":"فروج الشام","short_name":"فروج","start_url":".","display":"standalone","background_color":"#FFF7ED","theme_color":"#E8590C","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1998/1998610.png","sizes":"512x512","type":"image/png"}]}'>
+<title>نظام إدارة المحل</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"مدير المحل","short_name":"المحل","start_url":".","display":"standalone","background_color":"#FFF7ED","theme_color":"#E8590C","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1998/1998610.png","sizes":"512x512","type":"image/png"}]}'>
 <style>
 :root {
   --bg: #f4f6f8; --card: #fff; --tx: #2d3748; --mu: #718096; --bd: #e2e8f0;
@@ -23,8 +23,8 @@ header { background: var(--hd); color: #fff; padding: 15px; display: flex; justi
 header h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
 header .btns button { background: rgba(255,255,255,0.2); border: 0; color: #fff; padding: 6px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-left: 5px; }
 main { padding: 15px; padding-bottom: 80px; max-width: 800px; margin: 0 auto; }
-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 8px 0; padding-bottom: env(safe-area-inset-bottom, 8px); border-top: 1px solid var(--bd); box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 10; }
-nav button { background: none; border: 0; color: var(--mu); display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); display: flex; justify-content: space-around; padding: 8px 0; padding-bottom: env(safe-area-inset-bottom, 8px); border-top: 1px solid var(--bd); box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 10; overflow-x: auto; }
+nav button { background: none; border: 0; color: var(--mu); display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: bold; cursor: pointer; transition: 0.2s; min-width: 60px; padding: 5px; }
 nav button.active { color: var(--ac); transform: translateY(-3px); }
 nav button i { font-size: 20px; margin-bottom: 3px; font-style: normal; }
 .card { background: var(--card); border-radius: var(--r); padding: 15px; margin-bottom: 15px; box-shadow: var(--sh); border: 1px solid var(--bd); }
@@ -35,7 +35,7 @@ nav button i { font-size: 20px; margin-bottom: 3px; font-style: normal; }
 .prod-btn strong { font-size: 15px; color: var(--tx); }
 .prod-btn span { font-size: 12px; color: var(--mu); }
 .prod-btn .price { color: var(--ac); font-weight: bold; }
-.cart-panel { position: fixed; bottom: 65px; left: 0; right: 0; background: var(--card); border-top: 2px solid var(--ac); padding: 10px; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); max-height: 50vh; display: flex; flex-direction: column; z-index: 9; }
+.cart-panel { position: fixed; bottom: 65px; left: 0; right: 0; background: var(--card); border-top: 2px solid var(--ac); padding: 10px; box-shadow: 0 -5px 15px rgba(0,0,0,0.1); max-height: 65vh; display: flex; flex-direction: column; z-index: 9; }
 .cart-items { overflow-y: auto; margin-bottom: 10px; flex: 1; }
 .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--bd); font-size: 14px; }
 .qty-ctrl { display: flex; align-items: center; gap: 10px; }
@@ -46,18 +46,23 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 .btn-success { background: var(--ok); color: #fff; }
 .btn-danger { background: var(--bad); color: #fff; }
 .btn-ghost { background: var(--bg); color: var(--tx); border: 1px solid var(--bd); }
-.flex-row { display: flex; gap: 10px; }
+.flex-row { display: flex; gap: 10px; align-items: center; }
 .flex-row > * { flex: 1; }
 .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--bd); font-size: 14px; }
 .row:last-child { border: 0; }
-.total-box { display: flex; justify-content: space-between; font-size: 20px; font-weight: bold; color: var(--ac); margin: 10px 0; }
-.badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; background: var(--ac2); color: #fff; }
+.total-box { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; color: var(--ac); margin: 10px 0; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 10px; }
+.chips button { background: var(--card); border: 1px solid var(--bd); padding: 6px 15px; border-radius: 20px; white-space: nowrap; color: var(--tx); cursor: pointer; }
+.chips button.active { background: var(--ac); color: #fff; border-color: var(--ac); }
 .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--tx); color: var(--bg); padding: 10px 20px; border-radius: 20px; font-weight: bold; transition: 0.3s; z-index: 100; opacity: 0; }
 .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 .tab-content { display: none; }
 .tab-content.active { display: block; animation: fadeIn 0.3s; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-/* Print styles */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: var(--card); padding: 20px; border-radius: var(--r); width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+.badge { background: var(--bad); color: #fff; padding: 2px 6px; border-radius: 10px; font-size: 12px; margin-right: 5px; }
 @media print {
   body * { visibility: hidden; }
   #print-area, #print-area * { visibility: visible; }
@@ -69,7 +74,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 <body>
 
 <header>
-  <h1>🍗 <span id="ui-shop-name">فروج الشام</span></h1>
+  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
   <div class="btns">
     <button onclick="toggleLang()" id="lang-btn">EN</button>
     <button onclick="toggleTheme()">🌓</button>
@@ -79,7 +84,27 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 <main>
   <!-- شاشة البيع -->
   <div id="tab-pos" class="tab-content active">
+    <div class="flex-row" style="margin-bottom:10px;">
+      <input type="text" id="pos-search" placeholder="بحث عن منتج..." oninput="renderPOS()" style="margin:0; flex:2;">
+      <select id="step-selector" style="margin:0; flex:1; font-weight:bold; color:var(--ac);">
+        <option value="1">1 كغ / حبة</option>
+        <option value="0.5">½ كيلو</option>
+        <option value="0.25">¼ كيلو</option>
+      </select>
+    </div>
+    <div class="chips" id="pos-cats">
+      <button class="active" onclick="filterCat('all', this)">الكل</button>
+      <button onclick="filterCat('ch', this)">دجاج</button>
+      <button onclick="filterCat('sp', this)">بهارات</button>
+      <button onclick="filterCat('eg', this)">بيض</button>
+    </div>
     <div class="grid" id="pos-grid"></div>
+  </div>
+
+  <!-- شاشة الطلبات -->
+  <div id="tab-orders" class="tab-content">
+    <h2>طلبات الزبائن المعلقة</h2>
+    <div id="orders-list"></div>
   </div>
 
   <!-- شاشة الفواتير -->
@@ -157,23 +182,182 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 
     <div class="card">
       <h3>إعدادات النظام</h3>
-      <input type="text" id="set-shop-name" placeholder="اسم المحل" onchange="saveSettings()">
-      <input type="text" id="set-currency" placeholder="العملة (مثال: $)" onchange="saveSettings()">
+      <input type="text" id="set-shop-name" placeholder="اسم المحل">
+      <input type="text" id="set-currency" placeholder="العملة (مثال: ل.س)">
+      <input type="text" id="set-admin-pass" placeholder="كلمة سر حذف الفواتير">
       <div class="flex-row" style="margin-top:10px;">
         <button class="btn btn-ghost" onclick="exportData()">نسخ احتياطي ⬇️</button>
         <button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">استيراد ⬆️</button>
       </div>
       <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
-      <button class="btn btn-danger" style="margin-top:20px;" onclick="wipeData()">🗑️ حذف جميع البيانات</button>
+      
+      <hr style="margin:15px 0; border-color:var(--bd);">
+      <button class="btn btn-success" style="margin-bottom:10px;" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      
+      <div class="flex-row" style="margin-bottom:10px;">
+        <button class="btn btn-ghost" onclick="toggleCustomerMode()" id="cust-mode-btn">تحويل لواجهة زبون 🌐</button>
+      </div>
+      
+      <button class="btn btn-danger" onclick="wipeData()">🗑️ حذف جميع البيانات</button>
     </div>
   </div>
 </main>
 
-<!-- سلة المشتريات (تظهر فقط في شاشة البيع) -->
+<!-- سلة المشتريات -->
 <div id="cart-panel" class="cart-panel" style="display:none;">
   <div class="cart-items" id="cart-items"></div>
-  <div class="total-box"><span>الإجمالي:</span> <span id="cart-total">0</span></div>
+  
+  <div class="flex-row" style="margin-bottom:5px;">
+    <input type="number" id="cart-discount" placeholder="خصم" style="margin:0; text-align:center;" oninput="renderCart()">
+    <button class="btn btn-ghost" onclick="addDelivery()" style="margin:0; padding:5px; font-size:14px;">توصيل +50</button>
+  </div>
+
+  <div class="total-box" style="margin:5px 0;">
+    <span>الإجمالي: <span id="cart-total">0</span></span>
+    <span id="delivery-count" style="font-size:12px; color:var(--mu);"></span>
+  </div>
+
   <div class="flex-row">
+    <select id="cart-cust" style="flex:2;">
+      <option value="">زبون عابر</option>
+    </select>
+    <button class="btn btn-primary" style="flex:1;" onclick="initiateCheckout()" id="checkout-btn">إتمام البيع</button>
+  </div>
+</div>
+
+<nav>
+  <button onclick="switchTab('pos')" class="active" id="nav-pos"><i>🛒</i> بيع</button>
+  <button onclick="switchTab('orders')" id="nav-orders"><i>📦</i> طلبات <span id="orders-badge" class="badge" style="display:none">0</span></button>
+  <button onclick="switchTab('invoices')" id="nav-invoices"><i>🧾</i> فواتير</button>
+  <button onclick="switchTab('inventory')" id="nav-inventory"><i>📊</i> مخزون</button>
+  <button onclick="switchTab('debts')" id="nav-debts"><i>👥</i> ديون</button>
+  <button onclick="switchTab('reports')" id="nav-reports"><i>⚙️</i> إعدادات</button>
+</nav>
+
+<!-- Modal for Password & Checkout -->
+<div id="modal-container" class="modal-overlay">
+  <div class="modal-box" id="modal-content"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="print-area" style="display:none;"></div>
+
+<script>
+// ==========================================
+// 1. الترجمة (i18n) الشاملة
+// ==========================================
+let currentLang = localStorage.getItem('fruj_lang') || 'ar';
+
+const dict = {
+  ar: {
+    shopName: "فروج الشام", navPos: "بيع", navOrders: "طلبات", navInv: "فواتير", navStock: "مخزون", navDebt: "ديون", navSet: "إعدادات",
+    searchProd: "بحث عن منتج...", step1: "1 كغ / حبة", stepHalf: "½ كيلو", stepQuarter: "¼ كيلو",
+    catAll: "الكل", catCh: "دجاج", catSp: "بهارات", catEg: "بيض",
+    stock: "المخزون", discount: "خصم", total: "الإجمالي", cash: "زبون عابر", checkout: "إتمام البيع",
+    searchInv: "ابحث برقم الفاتورة...", noInv: "لا توجد فواتير.", print: "🖨️ طباعة", delete: "🗑️ حذف",
+    invNo: "فاتورة", cust: "الزبون", status: "الحالة", paid: "مدفوعة", credit: "آجل",
+    addProd: "إضافة منتج جديد", prodName: "اسم المنتج...", cost: "سعر الشراء", price: "سعر البيع",
+    add: "إضافة المنتج", buyGoods: "شراء بضاعة", qty: "الكمية", recordBuy: "تسجيل الشراء",
+    currentProds: "المنتجات الحالية", buy: "شراء", sell: "بيع", profitPerUnit: "الربح/وحدة", delProd: "حذف المنتج",
+    addCust: "إضافة زبون جديد", custName: "اسم الزبون", phone: "رقم الواتساب", 
+    todayProfit: "أرباح اليوم", sales: "المبيعات", cogs: "تكلفة البضاعة", exp: "المصاريف", net: "صافي الربح",
+    recordExp: "تسجيل مصروف", expDesc: "وصف المصروف...", expAmt: "المبلغ",
+    settings: "إعدادات النظام", backup: "نسخ احتياطي ⬇️", restore: "استيراد ⬆️", wipe: "🗑️ حذف جميع البيانات",
+    pay: "تسديد", remind: "💬 تذكير واتساب", debt: "الديون", noCust: "لا يوجد زبائن.",
+    confirmDel: "هل أنت متأكد؟", success: "تمت العملية بنجاح", saveSettings: "💾 حفظ الإعدادات",
+    custMode: "تحويل لواجهة زبون 🌐", adminMode: "تحويل لواجهة مدير 💼", delivery: "توصيل +50",
+    enterPass: "أدخل كلمة السر لحذف الفاتورة:", wrongPass: "كلمة السر خاطئة!", orderRecv: "تم استلام الطلب",
+    custInfo: "معلومات التوصيل", address: "العنوان بالتفصيل", submitOrder: "تأكيد الطلب وإرسال واتساب",
+    noOrders: "لا توجد طلبات جديدة.", acceptOrder: "قبول وتحويل لفاتورة", rejectOrder: "رفض"
+  },
+  en: {
+    shopName: "Al-Sham Chicken", navPos: "Sell", navOrders: "Orders", navInv: "Invoices", navStock: "Stock", navDebt: "Debts", navSet: "Settings",
+    searchProd: "Search product...", step1: "1 kg / pc", stepHalf: "½ kg", stepQuarter: "¼ kg",
+    catAll: "All", catCh: "Chicken", catSp: "Spices", catEg: "Eggs",
+    stock: "Stock", discount: "Discount", total: "Total", cash: "Walk-in Customer", checkout: "Checkout",
+    searchInv: "Search invoice...", noInv: "No invoices found.", print: "🖨️ Print", delete: "🗑️ Delete",
+    invNo: "Invoice", cust: "Customer", status: "Status", paid: "Paid", credit: "Credit",
+    addProd: "Add New Product", prodName: "Product Name...", cost: "Cost", price: "Sell Price",
+    add: "Add Product", buyGoods: "Purchase Stock", qty: "Quantity", recordBuy: "Record Purchase",
+    currentProds: "Current Products", buy: "Buy", sell: "Sell", profitPerUnit: "Profit/Unit", delProd: "Delete Product",
+    addCust: "Add New Customer", custName: "Customer Name", phone: "WhatsApp Number",
+    todayProfit: "Today's Profit", sales: "Sales", cogs: "COGS", exp: "Expenses", net: "Net Profit",
+    recordExp: "Record Expense", expDesc: "Expense description...", expAmt: "Amount",
+    settings: "Settings", backup: "Backup ⬇️", restore: "Restore ⬆️", wipe: "🗑️ Delete All Data",
+    pay: "Pay", remind: "💬 WhatsApp Reminder", debt: "Debts", noCust: "No customers yet.",
+    confirmDel: "Are you sure?", success: "Success", saveSettings: "💾 Save Settings",
+    custMode: "Switch to Customer View 🌐", adminMode: "Switch to Admin View 💼", delivery: "Delivery +50",
+    enterPass: "Enter password to delete invoice:", wrongPass: "Wrong password!", orderRecv: "Order Received",
+    custInfo: "Delivery Info", address: "Detailed Address", submitOrder: "Confirm Order & WhatsApp",
+    noOrders: "No new orders.", acceptOrder: "Accept to Invoice", rejectOrder: "Reject"
+  }
+};
+const t = key => dict[currentLang][key] || key;
+
+// ==========================================
+// 2. إدارة البيانات
+// ==========================================
+let DB = {
+  meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false },
+  products: [], sales: [], purchases: [], expenses: [], customers: [], orders: []
+};
+let cart = [];
+let deliveryCount = 0;
+let currentFilter = 'all';
+
+function loadDB() {
+  const data = localStorage.getItem('fruj_system_db');
+  if (data) {
+    DB = JSON.parse(data);
+    if(!DB.products) DB.products = [];
+    if(!DB.sales) DB.sales = [];
+    if(!DB.customers) DB.customers = [];
+    if(!DB.orders) DB.orders = [];
+    if(!DB.meta.adminPass) DB.meta.adminPass = '2003';
+  } else {
+    DB.products = [
+      { id: 1, name: 'فروج كامل', cat: 'ch', cost: 50000, price: 70000, stock: 20, unit: 'kg' },
+      { id: 2, name: 'صدر دجاج', cat: 'ch', cost: 60000, price: 80000, stock: 15, unit: 'kg' }
+    ];
+    saveDB();
+  }
+}
+
+function saveDB() {
+  localStorage.setItem('fruj_system_db', JSON.stringify(DB));
+}
+
+const uid = () => Math.floor(Math.random() * 1000000);
+const getProd = id => DB.products.find(p => p.id == id) || { name: '?', price: 0, cost: 0 };
+const getCust = id => DB.customers.find(c => c.id == id);
+const fmt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ' + DB.meta.currency;
+const todayStr = () => new Date().toISOString().split('T')[0];
+const nowISO = () => new Date().toISOString();
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  if (html.getAttribute('data-theme') === 'dark') {
+    html.removeAttribute('data-theme'); localStorage.setItem('fruj_theme', 'light');
+  } else {
+    html.setAttribute('data-theme', 'dark'); localStorage.setItem('fruj_theme', 'dark');
+  }
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'ar' ? 'en' : 'ar';
+  localStorage.setItem('fruj_lang', currentLang);
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+  
+  const="flex-row">
     <select id="cart-cust" style="flex:2;">
       <option value="">نقدي (زبون عابر)</option>
     </select>
