@@ -59,12 +59,16 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 .tab-content { display: none; }
 .tab-content.active { display: block; animation: fadeIn 0.3s; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; justify-content: center; align-items: center; padding: 20px; }
-.modal-overlay.active { display: flex; }
-.modal-box { background: var(--card); padding: 20px; border-radius: var(--r); width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-.badge { background: var(--bad); color: #fff; padding: 2px 6px; border-radius: 10px; font-size: 12px; margin-right: 5px; }
 
-/* Print Fix */
+/* --- تصغير النافذة المنبثقة --- */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; justify-content: center; align-items: center; padding: 10px; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: var(--card); padding: 15px; border-radius: 12px; width: 100%; max-width: 260px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; }
+.modal-box h3 { font-size: 15px; margin: 0 0 10px 0; }
+.modal-box input { padding: 8px; font-size: 13px; margin-bottom: 8px; text-align: center; }
+.modal-box .btn { padding: 8px; font-size: 13px; }
+
+.badge { background: var(--bad); color: #fff; padding: 2px 6px; border-radius: 10px; font-size: 12px; margin-right: 5px; }
 #print-area { display: none; }
 @media print {
   body > *:not(#print-area) { display: none !important; }
@@ -165,6 +169,198 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
   </div>
 
   <!-- شاشة التقارير والإعدادات -->
+  <div id="tab-reports" class="tab-content">
+    <div class="card">
+      <h3>أرباح اليوم</h3>
+      <div class="row"><span>المبيعات:</span> <b id="rep-sales">0</b></div>
+      <div class="row"><span>تكلفة البضاعة:</span> <b id="rep-cost">0</b></div>
+      <div class="row"><span>المصاريف:</span> <b id="rep-exp">0</b></div>
+      <div class="row" style="color:var(--ok); font-size:18px;"><span>صافي الربح:</span> <b id="rep-net">0</b></div>
+    </div>
+
+    <div class="card">
+      <h3>تسجيل مصروف</h3>
+      <input type="text" id="exp-desc" placeholder="وصف المصروف (إيجار، كهرباء...)">
+      <input type="number" id="exp-amount" placeholder="المبلغ">
+      <button class="btn btn-primary" onclick="addExpense()">تسجيل المصروف</button>
+    </div>
+
+    <div class="card">
+      <h3>إعدادات النظام</h3>
+      <input type="text" id="set-shop-name" placeholder="اسم المحل">
+      <input type="text" id="set-currency" placeholder="العملة (مثال: ل.س)">
+      <input type="text" id="set-shop-phone" placeholder="رقم واتساب المحل (لإرسال الطلبات)">
+      <input type="password" id="set-admin-pass" placeholder="كلمة سر حذف الفواتير والمنتجات">
+      
+      <button class="btn btn-primary" style="margin-bottom:10px;" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      
+      <div class="flex-row" style="margin-top:10px; margin-bottom:10px;">
+        <button class="btn btn-ghost" onclick="copyStoreLink()">🔗 نسخ رابط المتجر للزبائن</button>
+      </div>
+
+      <div class="flex-row" style="margin-top:10px;">
+        <button class="btn btn-ghost" onclick="exportData()">نسخ احتياطي ⬇️</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">استيراد ⬆️</button>
+      </div>
+      <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
+      
+      <button class="btn btn-danger" style="margin-top:20px;" onclick="wipeData()">🗑️ حذف جميع البيانات</button>
+    </div>
+  </div>
+</main>
+
+<!-- سلة المشتريات -->
+<div id="cart-panel" class="cart-panel" style="display:none;">
+  <div class="cart-items" id="cart-items"></div>
+  
+  <div class="flex-row" style="margin-bottom:5px;">
+    <input type="number" id="cart-discount" placeholder="خصم" style="margin:0; text-align:center;" oninput="renderCart()">
+    <button class="btn btn-ghost" onclick="addDelivery()" style="margin:0; padding:5px; font-size:14px;">توصيل +50</button>
+  </div>
+
+  <div class="total-box" style="margin:5px 0;">
+    <span>الإجمالي: <span id="cart-total">0</span></span>
+    <span id="delivery-count" style="font-size:12px; color:var(--mu);"></span>
+  </div>
+
+  <div class="flex-row">
+    <select id="cart-cust" style="flex:2;">
+      <option value="">زبون عابر</option>
+    </select>
+    <button class="btn btn-primary" style="flex:1;" onclick="initiateCheckout()" id="checkout-btn">إتمام البيع</button>
+  </div>
+</div>
+
+<nav>
+  <button onclick="switchTab('pos')" class="active" id="nav-pos"><i>🛒</i> بيع</button>
+  <button onclick="switchTab('orders')" id="nav-orders"><i>📦</i> طلبات <span id="orders-badge" class="badge" style="display:none">0</span></button>
+  <button onclick="switchTab('invoices')" id="nav-invoices"><i>🧾</i> فواتير</button>
+  <button onclick="switchTab('inventory')" id="nav-inventory"><i>📊</i> مخزون</button>
+  <button onclick="switchTab('debts')" id="nav-debts"><i>👥</i> ديون</button>
+  <button onclick="switchTab('reports')" id="nav-reports"><i>⚙️</i> إعدادات</button>
+</nav>
+
+<!-- Modal -->
+<div id="modal-container" class="modal-overlay">
+  <div class="modal-box" id="modal-content"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="print-area"></div>
+
+<script>
+// ==========================================
+// 1. الترجمة (i18n)
+// ==========================================
+let currentLang = localStorage.getItem('fruj_lang') || 'ar';
+
+const dict = {
+  ar: {
+    shopName: "فروج الشام", navPos: "بيع", navOrders: "طلبات", navInv: "فواتير", navStock: "مخزون", navDebt: "ديون", navSet: "إعدادات",
+    searchProd: "بحث عن منتج...", step1: "1 كغ / حبة", stepHalf: "½ كيلو", stepQuarter: "¼ كيلو",
+    catAll: "الكل", catCh: "دجاج", catSp: "بهارات", catEg: "بيض",
+    stock: "المخزون", discount: "خصم", total: "الإجمالي", cash: "زبون عابر", checkout: "إتمام البيع",
+    searchInv: "ابحث برقم الفاتورة...", noInv: "لا توجد فواتير.", print: "🖨️ طباعة", delete: "🗑️ حذف",
+    invNo: "فاتورة", cust: "الزبون", status: "الحالة", paid: "مدفوعة", credit: "آجل",
+    addProd: "إضافة منتج جديد", prodName: "اسم المنتج...", cost: "سعر الشراء", price: "سعر البيع",
+    add: "إضافة المنتج", buyGoods: "شراء بضاعة", qty: "الكمية", recordBuy: "تسجيل الشراء",
+    currentProds: "المنتجات الحالية", buy: "شراء", sell: "بيع", profitPerUnit: "الربح/وحدة", delProd: "حذف المنتج",
+    addCust: "إضافة زبون جديد", custName: "اسم الزبون", phone: "رقم الواتساب", 
+    todayProfit: "أرباح اليوم", sales: "المبيعات", cogs: "تكلفة البضاعة", exp: "المصاريف", net: "صافي الربح",
+    recordExp: "تسجيل مصروف", expDesc: "وصف المصروف...", expAmt: "المبلغ",
+    settings: "إعدادات النظام", backup: "نسخ احتياطي ⬇️", restore: "استيراد ⬆️", wipe: "🗑️ حذف جميع البيانات",
+    pay: "تسديد", remind: "💬 تذكير واتساب", debt: "الديون", noCust: "لا يوجد زبائن.",
+    confirmDel: "هل أنت متأكد؟", success: "تمت العملية بنجاح", saveSettings: "💾 حفظ الإعدادات",
+    custMode: "تحويل لواجهة زبون 🌐", adminMode: "تحويل لواجهة مدير 💼", delivery: "توصيل +50",
+    enterPass: "أدخل كلمة السر:", wrongPass: "كلمة السر خاطئة!", orderRecv: "تم استلام الطلب",
+    custInfo: "معلومات التوصيل", address: "العنوان بالتفصيل", submitOrder: "تأكيد الطلب",
+    noOrders: "لا توجد طلبات جديدة.", acceptOrder: "قبول وتحويل لفاتورة", rejectOrder: "رفض"
+  },
+  en: {
+    shopName: "Al-Sham Chicken", navPos: "Sell", navOrders: "Orders", navInv: "Invoices", navStock: "Stock", navDebt: "Debts", navSet: "Settings",
+    searchProd: "Search product...", step1: "1 kg / pc", stepHalf: "½ kg", stepQuarter: "¼ kg",
+    catAll: "All", catCh: "Chicken", catSp: "Spices", catEg: "Eggs",
+    stock: "Stock", discount: "Discount", total: "Total", cash: "Walk-in Customer", checkout: "Checkout",
+    searchInv: "Search invoice...", noInv: "No invoices found.", print: "🖨️ Print", delete: "🗑️ Delete",
+    invNo: "Invoice", cust: "Customer", status: "Status", paid: "Paid", credit: "Credit",
+    addProd: "Add New Product", prodName: "Product Name...", cost: "Cost", price: "Sell Price",
+    add: "Add Product", buyGoods: "Purchase Stock", qty: "Quantity", recordBuy: "Record Purchase",
+    currentProds: "Current Products", buy: "Buy", sell: "Sell", profitPerUnit: "Profit/Unit", delProd: "Delete Product",
+    addCust: "Add New Customer", custName: "Customer Name", phone: "WhatsApp Number",
+    todayProfit: "Today's Profit", sales: "Sales", cogs: "COGS", exp: "Expenses", net: "Net Profit",
+    recordExp: "Record Expense", expDesc: "Expense description...", expAmt: "Amount",
+    settings: "Settings", backup: "Backup ⬇️", restore: "Restore ⬆️", wipe: "🗑️ Delete All Data",
+    pay: "Pay", remind: "💬 WhatsApp Reminder", debt: "Debts", noCust: "No customers yet.",
+    confirmDel: "Are you sure?", success: "Success", saveSettings: "💾 Save Settings",
+    custMode: "Switch to Customer View 🌐", adminMode: "Switch to Admin View 💼", delivery: "Delivery +50",
+    enterPass: "Enter password:", wrongPass: "Wrong password!", orderRecv: "Order Received",
+    custInfo: "Delivery Info", address: "Detailed Address", submitOrder: "Confirm Order",
+    noOrders: "No new orders.", acceptOrder: "Accept to Invoice", rejectOrder: "Reject"
+  }
+};
+const t = key => dict[currentLang][key] || key;
+
+// ==========================================
+// 2. إدارة البيانات
+// ==========================================
+let DB = {
+  meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false, shopPhone: '' },
+  products: [], sales: [], purchases: [], expenses: [], customers: [], orders: []
+};
+let cart = [];
+let deliveryCount = 0;
+let currentFilter = 'all';
+
+function loadDB() {
+  let data = localStorage.getItem('fruj_system_db');
+  if (data) {
+    try { DB = JSON.parse(data); } catch (e) { DB = {}; }
+  }
+  
+  if (!DB) DB = {};
+  if (!DB.meta) DB.meta = {};
+  if (!DB.meta.name) DB.meta.name = 'فروج الشام';
+  if (!DB.meta.currency) DB.meta.currency = 'ل.س';
+  if (!DB.meta.adminPass) DB.meta.adminPass = '2003';
+  if (DB.meta.customerMode === undefined) DB.meta.customerMode = false;
+  if (DB.meta.shopPhone === undefined) DB.meta.shopPhone = '';
+  
+  if (!DB.products) DB.products = [];
+  if (!DB.sales) DB.sales = [];
+  if (!DB.purchases) DB.purchases = [];
+  if (!DB.expenses) DB.expenses = [];
+  if (!DB.customers) DB.customers = [];
+  if (!DB.orders) DB.orders = [];
+  
+  if (DB.products.length === 0) {
+    DB.products = [
+      { id: 1, name: 'فروج كامل', cat: 'ch', cost: 50000, price: 70000, stock: 20, unit: 'kg' },
+      { id: 2, name: 'صدر دجاج', cat: 'ch', cost: 60000, price: 80000, stock: 15, unit: 'kg' }
+    ];
+  }
+  saveDB();
+}
+
+function saveDB() {
+  localStorage.setItem('fruj_system_db', JSON.stringify(DB));
+}
+
+const uid = () => Math.floor(Math.random() * 1000000);
+const getProd = id => DB.products.find(p => p.id == id) || { name: '?', price: 0, cost: 0 };
+const getCust = id => DB.customers.find(c => c.id == id);
+const fmt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ' + DB.meta.currency;
+const todayStr = () => new Date().toISOString().split('T')[0];
+const nowISO = () => new Date().toISOString();
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+function toggleTheme() {
+  const html = document.documارير والإعدادات -->
   <div id="tab-reports" class="tab-content">
     <div class="card">
       <h3>أرباح اليوم</h3>
