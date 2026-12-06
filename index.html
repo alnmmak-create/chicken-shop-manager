@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#E8590C">
-<title>نظام إدارة المحل v5.0 (سحابي)</title>
+<title>نظام إدارة المحل v6.1 (سحابي)</title>
 <link rel="manifest" href='data:application/manifest+json,{"name":"مدير المحل","short_name":"المحل","start_url":".","display":"standalone","background_color":"#FFF7ED","theme_color":"#E8590C","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1998/1998610.png","sizes":"512x512","type":"image/png"}]}'>
 <style>
 :root { --bg: #f4f6f8; --card: #fff; --tx: #2d3748; --mu: #718096; --bd: #e2e8f0; --ac: #E8590C; --ac2: #FF8A3D; --ok: #38a169; --bad: #e53e3e; --hd: linear-gradient(135deg, #FF8A3D, #E8590C); --sh: 0 4px 6px rgba(0,0,0,0.05); --r: 12px; }
@@ -71,7 +71,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
 
 <header>
-  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span style="font-size:10px; opacity:0.7;">v5.0 ☁️</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
+  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span style="font-size:10px; opacity:0.7;">v6.1 ☁️</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
   <div class="btns">
     <button onclick="toggleLang()" id="lang-btn">EN</button>
     <button onclick="toggleTheme()">🌓</button>
@@ -120,6 +120,152 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
   </div>
 
   <div id="tab-debts" class="tab-content">
+    <div class="card"><h3>إضافة زبون جديد</h3><input type="text" id="new-cust-name" placeholder="اسم الزبون"><input type="text" id="new-cust-phone" placeholder="رقم الواتساب"><button class="btn btn-primary" onclick="addCustomer()">إضافة الزبون</button></div>
+    <div id="debts-list"></div>
+  </div>
+
+  <div id="tab-reports" class="tab-content">
+    <div class="card"><h3>أرباح اليوم</h3><div class="row"><span>المبيعات:</span> <b id="rep-sales">0</b></div><div class="row"><span>تكلفة البضاعة:</span> <b id="rep-cost">0</b></div><div class="row"><span>المصاريف:</span> <b id="rep-exp">0</b></div><div class="row" style="color:var(--ok); font-size:18px;"><span>صافي الربح:</span> <b id="rep-net">0</b></div></div>
+    <div class="card"><h3>تسجيل مصروف</h3><input type="text" id="exp-desc" placeholder="وصف المصروف"><input type="number" id="exp-amount" placeholder="المبلغ"><button class="btn btn-primary" onclick="addExpense()">تسجيل المصروف</button></div>
+    <div class="card">
+      <h3>إعدادات النظام</h3>
+      <input type="text" id="set-shop-name" placeholder="اسم المحل">
+      <input type="text" id="set-currency" placeholder="العملة">
+      <input type="text" id="set-shop-phone" placeholder="رقم واتساب المحل">
+      <input type="password" id="set-admin-pass" placeholder="كلمة سر الحذف">
+      <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      <div class="flex-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="copyStoreLink()">🔗 نسخ رابط المتجر</button></div>
+      <div class="flex-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="exportData()">نسخ احتياطي ⬇️</button><button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">استيراد ⬆️</button></div>
+      <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
+      <button class="btn btn-danger" style="margin-top:20px;" onclick="wipeData()">🗑️ حذف جميع البيانات</button>
+    </div>
+  </div>
+</main>
+
+<div id="cart-panel" class="cart-panel" style="display:none;">
+  <div class="cart-items" id="cart-items"></div>
+  <div class="flex-row" style="margin-bottom:5px;"><input type="number" id="cart-discount" placeholder="خصم" style="margin:0; text-align:center;" oninput="renderCart()"><button class="btn btn-ghost" onclick="addDelivery()" style="margin:0; padding:5px; font-size:14px;">توصيل +50</button></div>
+  <div class="total-box" style="margin:5px 0;"><span>الإجمالي: <span id="cart-total">0</span></span><span id="delivery-count" style="font-size:12px; color:var(--mu);"></span></div>
+  <div class="flex-row"><select id="cart-cust" style="flex:2;"><option value="">زبون عابر</option></select><button class="btn btn-primary" style="flex:1;" onclick="initiateCheckout()" id="checkout-btn">إتمام البيع</button></div>
+</div>
+
+<nav>
+  <button onclick="switchTab('pos')" class="active" id="nav-pos"><i>🛒</i> بيع</button>
+  <button onclick="switchTab('orders')" id="nav-orders"><i>📦</i> طلبات <span id="orders-badge" class="badge" style="display:none">0</span></button>
+  <button onclick="switchTab('invoices')" id="nav-invoices"><i>🧾</i> فواتير</button>
+  <button onclick="switchTab('inventory')" id="nav-inventory"><i>📊</i> مخزون</button>
+  <button onclick="switchTab('debts')" id="nav-debts"><i>👥</i> ديون</button>
+  <button onclick="switchTab('reports')" id="nav-reports"><i>⚙️</i> إعدادات</button>
+</nav>
+
+<div id="modal-container" class="modal-overlay"><div class="modal-box" id="modal-content"></div></div>
+<div id="toast" class="toast"></div>
+<div id="print-area"></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDgWRFhW8N1yEfhG1ZOnodQQu2dDlZA16M",
+  authDomain: "fruj-alsham.firebaseapp.com",
+  projectId: "fruj-alsham",
+  storageBucket: "fruj-alsham.firebasestorage.app",
+  messagingSenderId: "1040213153903",
+  appId: "1:1040213153903:web:d820906f8ed051a16d559a",
+  measurementId: "G-HGBM32DRH1"
+};
+
+let app, db;
+try {
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+} catch (e) { console.error("Firebase Error:", e); }
+
+let currentLang = 'ar';
+try { currentLang = localStorage.getItem('fruj_lang') || 'ar'; } catch(e) {}
+
+const dict = {
+  ar: { shopName: "فروج الشام", navPos: "بيع", navOrders: "طلبات", navInv: "فواتير", navStock: "مخزون", navDebt: "ديون", navSet: "إعدادات", searchProd: "بحث عن منتج...", stock: "المخزون", discount: "خصم", total: "الإجمالي", cash: "زبون عابر", checkout: "إتمام البيع", searchInv: "ابحث برقم الفاتورة...", noInv: "لا توجد فواتير.", print: "🖨️ طباعة", delete: "🗑️ حذف", invNo: "فاتورة", cust: "الزبون", status: "الحالة", paid: "مدفوعة", credit: "آجل", addProd: "إضافة منتج جديد", cost: "سعر الشراء", price: "سعر البيع", currentProds: "المنتجات الحالية", delProd: "حذف المنتج", pay: "تسديد", remind: "💬 تذكير واتساب", noCust: "لا يوجد زبائن.", confirmDel: "هل أنت متأكد؟", success: "تمت العملية بنجاح", delivery: "توصيل +50", enterPass: "أدخل كلمة السر:", wrongPass: "كلمة السر خاطئة!", custInfo: "معلومات التوصيل", custName: "اسم الزبون", phone: "رقم الواتساب", address: "العنوان بالتفصيل", submitOrder: "تأكيد الطلب", noOrders: "لا توجد طلبات جديدة.", acceptOrder: "قبول وتحويل لفاتورة", rejectOrder: "رفض" },
+  en: { shopName: "Al-Sham Chicken", navPos: "Sell", navOrders: "Orders", navInv: "Invoices", navStock: "Stock", navDebt: "Debts", navSet: "Settings", searchProd: "Search product...", stock: "Stock", discount: "Discount", total: "Total", cash: "Walk-in Customer", checkout: "Checkout", searchInv: "Search invoice...", noInv: "No invoices found.", print: "🖨️ Print", delete: "🗑️ Delete", invNo: "Invoice", cust: "Customer", status: "Status", paid: "Paid", credit: "Credit", addProd: "Add New Product", cost: "Cost", price: "Sell Price", currentProds: "Current Products", delProd: "Delete Product", pay: "Pay", remind: "💬 WhatsApp Reminder", noCust: "No customers yet.", confirmDel: "Are you sure?", success: "Success", delivery: "Delivery +50", enterPass: "Enter password:", wrongPass: "Wrong password!", custInfo: "Delivery Info", custName: "Customer Name", phone: "WhatsApp Number", address: "Detailed Address", submitOrder: "Confirm Order", noOrders: "No new orders.", acceptOrder: "Accept to Invoice", rejectOrder: "Reject" }
+};
+const t = key => dict[currentLang][key] || key;
+
+let DB = { meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false, shopPhone: '' }, products: [], sales: [], purchases: [], expenses: [], customers: [], orders: [] };
+let cart = [];
+let deliveryCount = 0;
+let currentFilter = 'all';
+
+async function saveToCloud(collectionName, id, data) {
+  if (!db) return;
+  try { await setDoc(doc(db, collectionName, String(id)), data); } catch(e) { console.error("Save error:", e); }
+}
+async function deleteFromCloud(collectionName, id) {
+  if (!db) return;
+  try { await deleteDoc(doc(db, collectionName, String(id))); } catch(e) { console.error("Delete error:", e); }
+}
+
+async function seedInitialData() {
+  if (!db) return;
+  try {
+    const snap = await getDocs(collection(db, "products"));
+    if (snap.empty) {
+      const defaultProds = [
+        { id: "1", name: "فروج كامل", cat: "ch", cost: 50000, price: 70000, stock: 20, unit: "kg" },
+        { id: "2", name: "صدر دجاج", cat: "ch", cost: 60000, price: 80000, stock: 15, unit: "kg" },
+        { id: "3", name: "فخذ دجاج", cat: "ch", cost: 40000, price: 60000, stock: 15, unit: "kg" },
+        { id: "4", name: "بهارات دجاج", cat: "sp", cost: 10000, price: 15000, stock: 30, unit: "kg" }
+      ];
+      for (let p of defaultProds) {
+        await saveToCloud("products", p.id, p);
+      }
+    }
+  } catch(e) { console.log("Seed error:", e); }
+}
+
+function listenToCloud() {
+  if (!db) return;
+  
+  onSnapshot(collection(db, "products"), (snap) => {
+    DB.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('pos-grid')) renderPOS();
+    if (document.getElementById('inventory-list')) renderInventory();
+    const lo = document.getElementById('loading-overlay');
+    if(lo) lo.style.display = 'none';
+  }, (error) => { console.error("Products listen error:", error); });
+
+  onSnapshot(collection(db, "orders"), (snap) => {
+    DB.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('orders-list')) renderOrders();
+    updateOrdersBadge();
+  }, (error) => { console.error("Orders listen error:", error); });
+
+  onSnapshot(collection(db, "sales"), (snap) => {
+    DB.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('invoices-list')) renderInvoices();
+  }, (error) => { console.error("Sales listen error:", error); });
+
+  onSnapshot(doc(db, "settings", "main"), (docSnap) => {
+    if (docSnap.exists()) {
+      DB.meta = { ...DB.meta, ...docSnap.data() };
+      if (document.getElementById('ui-shop-name')) document.getElementById('ui-shop-name').textContent = DB.meta.name;
+    }
+  }, (error) => { console.error("Settings listen error:", error); });
+
+  onSnapshot(collection(db, "customers"), (snap) => {
+    DB.customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('debts-list')) renderDebts();
+  }, (error) => { console.error("Customers listen error:", error); });
+
+  onSnapshot(collection(db, "expenses"), (snap) => {
+    DB.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('rep-net')) renderReports();
+  }, (error) => { console.error("Expenses listen error:", error); });
+}
+
+const uid = () => Math.floor(Math.random() * 1000000);
+const getProd = id => DB.products.find(p => p.id == id) || { name: '?', price: 0, cost: 0 };
+const getCust = id => DB.customers.find(c => c.id == iv id="tab-debts" class="tab-content">
     <div class="card"><h3>إضافة زبون جديد</h3><input type="text" id="new-cust-name" placeholder="اسم الزبون"><input type="text" id="new-cust-phone" placeholder="رقم الواتساب"><button class="btn btn-primary" onclick="addCustomer()">إضافة الزبون</button></div>
     <div id="debts-list"></div>
   </div>
