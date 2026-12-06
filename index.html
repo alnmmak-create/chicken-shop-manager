@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#E8590C">
-<title>نظام إدارة المحل</title>
+<title>نظام إدارة المحل v3.0</title>
 <link rel="manifest" href='data:application/manifest+json,{"name":"مدير المحل","short_name":"المحل","start_url":".","display":"standalone","background_color":"#FFF7ED","theme_color":"#E8590C","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1998/1998610.png","sizes":"512x512","type":"image/png"}]}'>
 <style>
 :root {
@@ -79,7 +79,7 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 <body>
 
 <header>
-  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
+  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span style="font-size:10px; opacity:0.7;">v3.0</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
   <div class="btns">
     <button onclick="toggleLang()" id="lang-btn">EN</button>
     <button onclick="toggleTheme()">🌓</button>
@@ -252,282 +252,46 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 // ==========================================
 // 1. الترجمة (i18n)
 // ==========================================
-let currentLang = localStorage.getItem('fruj_lang') || 'ar';
+let currentLang = 'ar';
+try { currentLang = localStorage.getItem('fruj_lang') || 'ar'; } catch(e) {}
 
 const dict = {
-  ar: {
-    shopName: "فروج الشام", navPos: "بيع", navOrders: "طلبات", navInv: "فواتير", navStock: "مخزون", navDebt: "ديون", navSet: "إعدادات",
-    searchProd: "بحث عن منتج...", step1: "1 كغ / حبة", stepHalf: "½ كيلو", stepQuarter: "¼ كيلو",
-    catAll: "الكل", catCh: "دجاج", catSp: "بهارات", catEg: "بيض",
-    stock: "المخزون", discount: "خصم", total: "الإجمالي", cash: "زبون عابر", checkout: "إتمام البيع",
-    searchInv: "ابحث برقم الفاتورة...", noInv: "لا توجد فواتير.", print: "🖨️ طباعة", delete: "🗑️ حذف",
-    invNo: "فاتورة", cust: "الزبون", status: "الحالة", paid: "مدفوعة", credit: "آجل",
-    addProd: "إضافة منتج جديد", prodName: "اسم المنتج...", cost: "سعر الشراء", price: "سعر البيع",
-    add: "إضافة المنتج", buyGoods: "شراء بضاعة", qty: "الكمية", recordBuy: "تسجيل الشراء",
-    currentProds: "المنتجات الحالية", buy: "شراء", sell: "بيع", profitPerUnit: "الربح/وحدة", delProd: "حذف المنتج",
-    addCust: "إضافة زبون جديد", custName: "اسم الزبون", phone: "رقم الواتساب", 
-    todayProfit: "أرباح اليوم", sales: "المبيعات", cogs: "تكلفة البضاعة", exp: "المصاريف", net: "صافي الربح",
-    recordExp: "تسجيل مصروف", expDesc: "وصف المصروف...", expAmt: "المبلغ",
-    settings: "إعدادات النظام", backup: "نسخ احتياطي ⬇️", restore: "استيراد ⬆️", wipe: "🗑️ حذف جميع البيانات",
-    pay: "تسديد", remind: "💬 تذكير واتساب", debt: "الديون", noCust: "لا يوجد زبائن.",
-    confirmDel: "هل أنت متأكد؟", success: "تمت العملية بنجاح", saveSettings: "💾 حفظ الإعدادات",
-    custMode: "تحويل لواجهة زبون 🌐", adminMode: "تحويل لواجهة مدير 💼", delivery: "توصيل +50",
-    enterPass: "أدخل كلمة السر:", wrongPass: "كلمة السر خاطئة!", orderRecv: "تم استلام الطلب",
-    custInfo: "معلومات التوصيل", address: "العنوان بالتفصيل", submitOrder: "تأكيد الطلب",
-    noOrders: "لا توجد طلبات جديدة.", acceptOrder: "قبول وتحويل لفاتورة", rejectOrder: "رفض"
-  },
-  en: {
-    shopName: "Al-Sham Chicken", navPos: "Sell", navOrders: "Orders", navInv: "Invoices", navStock: "Stock", navDebt: "Debts", navSet: "Settings",
-    searchProd: "Search product...", step1: "1 kg / pc", stepHalf: "½ kg", stepQuarter: "¼ kg",
-    catAll: "All", catCh: "Chicken", catSp: "Spices", catEg: "Eggs",
-    stock: "Stock", discount: "Discount", total: "Total", cash: "Walk-in Customer", checkout: "Checkout",
-    searchInv: "Search invoice...", noInv: "No invoices found.", print: "🖨️ Print", delete: "🗑️ Delete",
-    invNo: "Invoice", cust: "Customer", status: "Status", paid: "Paid", credit: "Credit",
-    addProd: "Add New Product", prodName: "Product Name...", cost: "Cost", price: "Sell Price",
-    add: "Add Product", buyGoods: "Purchase Stock", qty: "Quantity", recordBuy: "Record Purchase",
-    currentProds: "Current Products", buy: "Buy", sell: "Sell", profitPerUnit: "Profit/Unit", delProd: "Delete Product",
-    addCust: "Add New Customer", custName: "Customer Name", phone: "WhatsApp Number",
-    todayProfit: "Today's Profit", sales: "Sales", cogs: "COGS", exp: "Expenses", net: "Net Profit",
-    recordExp: "Record Expense", expDesc: "Expense description...", expAmt: "Amount",
-    settings: "Settings", backup: "Backup ⬇️", restore: "Restore ⬆️", wipe: "🗑️ Delete All Data",
-    pay: "Pay", remind: "💬 WhatsApp Reminder", debt: "Debts", noCust: "No customers yet.",
-    confirmDel: "Are you sure?", success: "Success", saveSettings: "💾 Save Settings",
-    custMode: "Switch to Customer View 🌐", adminMode: "Switch to Admin View 💼", delivery: "Delivery +50",
-    enterPass: "Enter password:", wrongPass: "Wrong password!", orderRecv: "Order Received",
-    custInfo: "Delivery Info", address: "Detailed Address", submitOrder: "Confirm Order",
-    noOrders: "No new orders.", acceptOrder: "Accept to Invoice", rejectOrder: "Reject"
-  }
+  ar: { shopName: "فروج الشام", navPos: "بيع", navOrders: "طلبات", navInv: "فواتير", navStock: "مخزون", navDebt: "ديون", navSet: "إعدادات", searchProd: "بحث عن منتج...", stock: "المخزون", discount: "خصم", total: "الإجمالي", cash: "زبون عابر", checkout: "إتمام البيع", searchInv: "ابحث برقم الفاتورة...", noInv: "لا توجد فواتير.", print: "🖨️ طباعة", delete: "🗑️ حذف", invNo: "فاتورة", cust: "الزبون", status: "الحالة", paid: "مدفوعة", credit: "آجل", addProd: "إضافة منتج جديد", cost: "سعر الشراء", price: "سعر البيع", currentProds: "المنتجات الحالية", delProd: "حذف المنتج", pay: "تسديد", remind: "💬 تذكير واتساب", noCust: "لا يوجد زبائن.", confirmDel: "هل أنت متأكد؟", success: "تمت العملية بنجاح", delivery: "توصيل +50", enterPass: "أدخل كلمة السر:", wrongPass: "كلمة السر خاطئة!", custInfo: "معلومات التوصيل", custName: "اسم الزبون", phone: "رقم الواتساب", address: "العنوان بالتفصيل", submitOrder: "تأكيد الطلب", noOrders: "لا توجد طلبات جديدة.", acceptOrder: "قبول وتحويل لفاتورة", rejectOrder: "رفض" },
+  en: { shopName: "Al-Sham Chicken", navPos: "Sell", navOrders: "Orders", navInv: "Invoices", navStock: "Stock", navDebt: "Debts", navSet: "Settings", searchProd: "Search product...", stock: "Stock", discount: "Discount", total: "Total", cash: "Walk-in Customer", checkout: "Checkout", searchInv: "Search invoice...", noInv: "No invoices found.", print: "🖨️ Print", delete: "🗑️ Delete", invNo: "Invoice", cust: "Customer", status: "Status", paid: "Paid", credit: "Credit", addProd: "Add New Product", cost: "Cost", price: "Sell Price", currentProds: "Current Products", delProd: "Delete Product", pay: "Pay", remind: "💬 WhatsApp Reminder", noCust: "No customers yet.", confirmDel: "Are you sure?", success: "Success", delivery: "Delivery +50", enterPass: "Enter password:", wrongPass: "Wrong password!", custInfo: "Delivery Info", custName: "Customer Name", phone: "WhatsApp Number", address: "Detailed Address", submitOrder: "Confirm Order", noOrders: "No new orders.", acceptOrder: "Accept to Invoice", rejectOrder: "Reject" }
 };
 const t = key => dict[currentLang][key] || key;
 
 // ==========================================
-// 2. إدارة البيانات
+// 2. إدارة البيانات (مع درع حماية)
 // ==========================================
-let DB = {
-  meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false, shopPhone: '' },
-  products: [], sales: [], purchases: [], expenses: [], customers: [], orders: []
-};
+let DB = { meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false, shopPhone: '' }, products: [], sales: [], purchases: [], expenses: [], customers: [], orders: [] };
 let cart = [];
 let deliveryCount = 0;
 let currentFilter = 'all';
 
 function loadDB() {
-  let data = localStorage.getItem('fruj_system_db');
-  if (data) {
-    try { DB = JSON.parse(data); } catch (e) { DB = {}; }
-  }
-  
-  if (!DB) DB = {};
-  if (!DB.meta) DB.meta = {};
-  if (!DB.meta.name) DB.meta.name = 'فروج الشام';
-  if (!DB.meta.currency) DB.meta.currency = 'ل.س';
-  if (!DB.meta.adminPass) DB.meta.adminPass = '2003';
-  if (DB.meta.customerMode === undefined) DB.meta.customerMode = false;
-  if (DB.meta.shopPhone === undefined) DB.meta.shopPhone = '';
-  
-  if (!DB.products) DB.products = [];
-  if (!DB.sales) DB.sales = [];
-  if (!DB.purchases) DB.purchases = [];
-  if (!DB.expenses) DB.expenses = [];
-  if (!DB.customers) DB.customers = [];
-  if (!DB.orders) DB.orders = [];
-  
-  if (DB.products.length === 0) {
-    DB.products = [
-      { id: 1, name: 'فروج كامل', cat: 'ch', cost: 50000, price: 70000, stock: 20, unit: 'kg' },
-      { id: 2, name: 'صدر دجاج', cat: 'ch', cost: 60000, price: 80000, stock: 15, unit: 'kg' }
-    ];
-  }
-  saveDB();
-}
-
-function saveDB() {
-  localStorage.setItem('fruj_system_db', JSON.stringify(DB));
-}
-
-const uid = () => Math.floor(Math.random() * 1000000);
-const getProd = id => DB.products.find(p => p.id == id) || { name: '?', price: 0, cost: 0 };
-const getCust = id => DB.customers.find(c => c.id == id);
-const fmt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 2}) + ' ' + DB.meta.currency;
-const todayStr = () => new Date().toISOString().split('T')[0];
-const nowISO = () => new Date().toISOString();
-
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2500);
-}
-
-function toggleTheme() {
-  const html = document.documارير والإعدادات -->
-  <div id="tab-reports" class="tab-content">
-    <div class="card">
-      <h3>أرباح اليوم</h3>
-      <div class="row"><span>المبيعات:</span> <b id="rep-sales">0</b></div>
-      <div class="row"><span>تكلفة البضاعة:</span> <b id="rep-cost">0</b></div>
-      <div class="row"><span>المصاريف:</span> <b id="rep-exp">0</b></div>
-      <div class="row" style="color:var(--ok); font-size:18px;"><span>صافي الربح:</span> <b id="rep-net">0</b></div>
-    </div>
-
-    <div class="card">
-      <h3>تسجيل مصروف</h3>
-      <input type="text" id="exp-desc" placeholder="وصف المصروف (إيجار، كهرباء...)">
-      <input type="number" id="exp-amount" placeholder="المبلغ">
-      <button class="btn btn-primary" onclick="addExpense()">تسجيل المصروف</button>
-    </div>
-
-    <div class="card">
-      <h3>إعدادات النظام</h3>
-      <input type="text" id="set-shop-name" placeholder="اسم المحل">
-      <input type="text" id="set-currency" placeholder="العملة (مثال: ل.س)">
-      <input type="text" id="set-shop-phone" placeholder="رقم واتساب المحل (لإرسال الطلبات)">
-      <input type="text" id="set-admin-pass" placeholder="كلمة سر حذف الفواتير والمنتجات">
-      
-      <button class="btn btn-primary" style="margin-bottom:10px;" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-      
-      <div class="flex-row" style="margin-top:10px; margin-bottom:10px;">
-        <button class="btn btn-ghost" onclick="copyStoreLink()">🔗 نسخ رابط المتجر للزبائن</button>
-      </div>
-
-      <div class="flex-row" style="margin-top:10px;">
-        <button class="btn btn-ghost" onclick="exportData()">نسخ احتياطي ⬇️</button>
-        <button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">استيراد ⬆️</button>
-      </div>
-      <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
-      
-      <button class="btn btn-danger" style="margin-top:20px;" onclick="wipeData()">🗑️ حذف جميع البيانات</button>
-    </div>
-  </div>
-</main>
-
-<!-- سلة المشتريات -->
-<div id="cart-panel" class="cart-panel" style="display:none;">
-  <div class="cart-items" id="cart-items"></div>
-  
-  <div class="flex-row" style="margin-bottom:5px;">
-    <input type="number" id="cart-discount" placeholder="خصم" style="margin:0; text-align:center;" oninput="renderCart()">
-    <button class="btn btn-ghost" onclick="addDelivery()" style="margin:0; padding:5px; font-size:14px;">توصيل +50</button>
-  </div>
-
-  <div class="total-box" style="margin:5px 0;">
-    <span>الإجمالي: <span id="cart-total">0</span></span>
-    <span id="delivery-count" style="font-size:12px; color:var(--mu);"></span>
-  </div>
-
-  <div class="flex-row">
-    <select id="cart-cust" style="flex:2;">
-      <option value="">زبون عابر</option>
-    </select>
-    <button class="btn btn-primary" style="flex:1;" onclick="initiateCheckout()" id="checkout-btn">إتمام البيع</button>
-  </div>
-</div>
-
-<nav>
-  <button onclick="switchTab('pos')" class="active" id="nav-pos"><i>🛒</i> بيع</button>
-  <button onclick="switchTab('orders')" id="nav-orders"><i>📦</i> طلبات <span id="orders-badge" class="badge" style="display:none">0</span></button>
-  <button onclick="switchTab('invoices')" id="nav-invoices"><i>🧾</i> فواتير</button>
-  <button onclick="switchTab('inventory')" id="nav-inventory"><i>📊</i> مخزون</button>
-  <button onclick="switchTab('debts')" id="nav-debts"><i>👥</i> ديون</button>
-  <button onclick="switchTab('reports')" id="nav-reports"><i>⚙️</i> إعدادات</button>
-</nav>
-
-<!-- Modal -->
-<div id="modal-container" class="modal-overlay">
-  <div class="modal-box" id="modal-content"></div>
-</div>
-
-<div id="toast" class="toast"></div>
-<div id="print-area"></div>
-
-<script>
-// ==========================================
-// 1. الترجمة (i18n)
-// ==========================================
-let currentLang = localStorage.getItem('fruj_lang') || 'ar';
-
-const dict = {
-  ar: {
-    shopName: "فروج الشام", navPos: "بيع", navOrders: "طلبات", navInv: "فواتير", navStock: "مخزون", navDebt: "ديون", navSet: "إعدادات",
-    searchProd: "بحث عن منتج...", step1: "1 كغ / حبة", stepHalf: "½ كيلو", stepQuarter: "¼ كيلو",
-    catAll: "الكل", catCh: "دجاج", catSp: "بهارات", catEg: "بيض",
-    stock: "المخزون", discount: "خصم", total: "الإجمالي", cash: "زبون عابر", checkout: "إتمام البيع",
-    searchInv: "ابحث برقم الفاتورة...", noInv: "لا توجد فواتير.", print: "🖨️ طباعة", delete: "🗑️ حذف",
-    invNo: "فاتورة", cust: "الزبون", status: "الحالة", paid: "مدفوعة", credit: "آجل",
-    addProd: "إضافة منتج جديد", prodName: "اسم المنتج...", cost: "سعر الشراء", price: "سعر البيع",
-    add: "إضافة المنتج", buyGoods: "شراء بضاعة", qty: "الكمية", recordBuy: "تسجيل الشراء",
-    currentProds: "المنتجات الحالية", buy: "شراء", sell: "بيع", profitPerUnit: "الربح/وحدة", delProd: "حذف المنتج",
-    addCust: "إضافة زبون جديد", custName: "اسم الزبون", phone: "رقم الواتساب", 
-    todayProfit: "أرباح اليوم", sales: "المبيعات", cogs: "تكلفة البضاعة", exp: "المصاريف", net: "صافي الربح",
-    recordExp: "تسجيل مصروف", expDesc: "وصف المصروف...", expAmt: "المبلغ",
-    settings: "إعدادات النظام", backup: "نسخ احتياطي ⬇️", restore: "استيراد ⬆️", wipe: "🗑️ حذف جميع البيانات",
-    pay: "تسديد", remind: "💬 تذكير واتساب", debt: "الديون", noCust: "لا يوجد زبائن.",
-    confirmDel: "هل أنت متأكد؟", success: "تمت العملية بنجاح", saveSettings: "💾 حفظ الإعدادات",
-    custMode: "تحويل لواجهة زبون 🌐", adminMode: "تحويل لواجهة مدير 💼", delivery: "توصيل +50",
-    enterPass: "أدخل كلمة السر لحذف الفاتورة:", wrongPass: "كلمة السر خاطئة!", orderRecv: "تم استلام الطلب",
-    custInfo: "معلومات التوصيل", address: "العنوان بالتفصيل", submitOrder: "تأكيد الطلب وإرسال واتساب",
-    noOrders: "لا توجد طلبات جديدة.", acceptOrder: "قبول وتحويل لفاتورة", rejectOrder: "رفض"
-  },
-  en: {
-    shopName: "Al-Sham Chicken", navPos: "Sell", navOrders: "Orders", navInv: "Invoices", navStock: "Stock", navDebt: "Debts", navSet: "Settings",
-    searchProd: "Search product...", step1: "1 kg / pc", stepHalf: "½ kg", stepQuarter: "¼ kg",
-    catAll: "All", catCh: "Chicken", catSp: "Spices", catEg: "Eggs",
-    stock: "Stock", discount: "Discount", total: "Total", cash: "Walk-in Customer", checkout: "Checkout",
-    searchInv: "Search invoice...", noInv: "No invoices found.", print: "🖨️ Print", delete: "🗑️ Delete",
-    invNo: "Invoice", cust: "Customer", status: "Status", paid: "Paid", credit: "Credit",
-    addProd: "Add New Product", prodName: "Product Name...", cost: "Cost", price: "Sell Price",
-    add: "Add Product", buyGoods: "Purchase Stock", qty: "Quantity", recordBuy: "Record Purchase",
-    currentProds: "Current Products", buy: "Buy", sell: "Sell", profitPerUnit: "Profit/Unit", delProd: "Delete Product",
-    addCust: "Add New Customer", custName: "Customer Name", phone: "WhatsApp Number",
-    todayProfit: "Today's Profit", sales: "Sales", cogs: "COGS", exp: "Expenses", net: "Net Profit",
-    recordExp: "Record Expense", expDesc: "Expense description...", expAmt: "Amount",
-    settings: "Settings", backup: "Backup ⬇️", restore: "Restore ⬆️", wipe: "🗑️ Delete All Data",
-    pay: "Pay", remind: "💬 WhatsApp Reminder", debt: "Debts", noCust: "No customers yet.",
-    confirmDel: "Are you sure?", success: "Success", saveSettings: "💾 Save Settings",
-    custMode: "Switch to Customer View 🌐", adminMode: "Switch to Admin View 💼", delivery: "Delivery +50",
-    enterPass: "Enter password to delete:", wrongPass: "Wrong password!", orderRecv: "Order Received",
-    custInfo: "Delivery Info", address: "Detailed Address", submitOrder: "Confirm Order & WhatsApp",
-    noOrders: "No new orders.", acceptOrder: "Accept to Invoice", rejectOrder: "Reject"
-  }
-};
-const t = key => dict[currentLang][key] || key;
-
-// ==========================================
-// 2. إدارة البيانات
-// ==========================================
-let DB = {
-  meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false, shopPhone: '' },
-  products: [], sales: [], purchases: [], expenses: [], customers: [], orders: []
-};
-let cart = [];
-let deliveryCount = 0;
-let currentFilter = 'all';
-
-function loadDB() {
-  let data = localStorage.getItem('fruj_system_db');
-  if (data) {
-    try {
-      DB = JSON.parse(data);
-    } catch (e) {
-      DB = {};
+  try {
+    let data = localStorage.getItem('fruj_system_db');
+    if (data) {
+      let parsed = JSON.parse(data);
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) DB = parsed;
     }
-  }
+  } catch (e) { DB = {}; }
   
-  // حماية ضد البيانات التالفة أو القديمة
-  if (!DB) DB = {};
-  if (!DB.meta) DB.meta = {};
+  if (typeof DB !== 'object' || DB === null) DB = {};
+  if (!DB.meta || typeof DB.meta !== 'object') DB.meta = {};
   if (!DB.meta.name) DB.meta.name = 'فروج الشام';
   if (!DB.meta.currency) DB.meta.currency = 'ل.س';
   if (!DB.meta.adminPass) DB.meta.adminPass = '2003';
   if (DB.meta.customerMode === undefined) DB.meta.customerMode = false;
   if (DB.meta.shopPhone === undefined) DB.meta.shopPhone = '';
   
-  if (!DB.products) DB.products = [];
-  if (!DB.sales) DB.sales = [];
-  if (!DB.purchases) DB.purchases = [];
-  if (!DB.expenses) DB.expenses = [];
-  if (!DB.customers) DB.customers = [];
-  if (!DB.orders) DB.orders = [];
+  if (!Array.isArray(DB.products)) DB.products = [];
+  if (!Array.isArray(DB.sales)) DB.sales = [];
+  if (!Array.isArray(DB.purchases)) DB.purchases = [];
+  if (!Array.isArray(DB.expenses)) DB.expenses = [];
+  if (!Array.isArray(DB.customers)) DB.customers = [];
+  if (!Array.isArray(DB.orders)) DB.orders = [];
   
   if (DB.products.length === 0) {
     DB.products = [
@@ -539,7 +303,7 @@ function loadDB() {
 }
 
 function saveDB() {
-  localStorage.setItem('fruj_system_db', JSON.stringify(DB));
+  try { localStorage.setItem('fruj_system_db', JSON.stringify(DB)); } catch(e) {}
 }
 
 const uid = () => Math.floor(Math.random() * 1000000);
@@ -551,6 +315,7 @@ const nowISO = () => new Date().toISOString();
 
 function toast(msg) {
   const el = document.getElementById('toast');
+  if(!el) return;
   el.textContent = msg;
   el.classList.add('show');
   setTimeout(() => el.classList.remove('show'), 2500);
@@ -559,19 +324,19 @@ function toast(msg) {
 function toggleTheme() {
   const html = document.documentElement;
   if (html.getAttribute('data-theme') === 'dark') {
-    html.removeAttribute('data-theme'); localStorage.setItem('fruj_theme', 'light');
+    html.removeAttribute('data-theme'); try{localStorage.setItem('fruj_theme', 'light');}catch(e){}
   } else {
-    html.setAttribute('data-theme', 'dark'); localStorage.setItem('fruj_theme', 'dark');
+    html.setAttribute('data-theme', 'dark'); try{localStorage.setItem('fruj_theme', 'dark');}catch(e){}
   }
 }
 
 function toggleLang() {
   currentLang = currentLang === 'ar' ? 'en' : 'ar';
-  localStorage.setItem('fruj_lang', currentLang);
+  try{localStorage.setItem('fruj_lang', currentLang);}catch(e){}
   document.documentElement.lang = currentLang;
   document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-  document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
-  
+  const lb = document.getElementById('lang-btn');
+  if(lb) lb.textContent = currentLang === 'ar' ? 'EN' : 'عربي';
   const activeTabEl = document.querySelector('.tab-content.active');
   if (activeTabEl) switchTab(activeTabEl.id.replace('tab-', ''));
 }
@@ -602,7 +367,8 @@ function switchTab(tabId) {
   if (tabId === 'debts') renderDebts();
   if (tabId === 'reports') renderReports();
 
-  document.getElementById('cart-panel').style.display = (tabId === 'pos' && cart.length > 0) ? 'flex' : 'none';
+  const cp = document.getElementById('cart-panel');
+  if(cp) cp.style.display = (tabId === 'pos' && cart.length > 0) ? 'flex' : 'none';
 }
 
 function filterCat(cat, btn) {
@@ -615,7 +381,7 @@ function filterCat(cat, btn) {
 function copyStoreLink() {
   const url = window.location.href.split('#')[0] + '#customer';
   if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => toast('✅ تم نسخ الرابط! أرسله للزبائن')).catch(() => prompt('انسخ الرابط:', url));
+    navigator.clipboard.writeText(url).then(() => toast('✅ تم نسخ الرابط!')).catch(() => prompt('انسخ الرابط:', url));
   } else {
     prompt('انسخ الرابط:', url);
   }
@@ -625,8 +391,9 @@ function copyStoreLink() {
 function renderPOS() {
   const grid = document.getElementById('pos-grid');
   if(!grid) return;
+  const searchInput = document.getElementById('pos-search');
+  const search = searchInput ? searchInput.value.toLowerCase() : '';
   
-  const search = document.getElementById('pos-search').value.toLowerCase();
   let filtered = DB.products;
   if(currentFilter !== 'all') filtered = filtered.filter(p => p.cat === currentFilter);
   if(search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
@@ -646,7 +413,6 @@ function addToCart(id) {
   const p = getProd(id);
   const stepEl = document.getElementById('step-selector');
   const step = stepEl ? parseFloat(stepEl.value) : 1;
-  
   if (p.stock < step) return toast(`⚠️ ${t('stock')} ${p.stock}`);
   
   const item = cart.find(c => c.id === id);
@@ -667,16 +433,19 @@ function renderCart() {
   const discInput = document.getElementById('cart-discount');
   const delCountSpan = document.getElementById('delivery-count');
 
-  if (!panel) return;
+  if (!panel || !itemsDiv || !totalSpan || !custSelect) return;
 
   if (cart.length === 0) {
-    panel.style.display = 'none'; discInput.value = ''; deliveryCount = 0;
+    panel.style.display = 'none'; 
+    if(discInput) discInput.value = ''; 
+    deliveryCount = 0;
     return;
   }
   panel.style.display = 'flex';
 
   let subtotal = 0;
-  const step = parseFloat(document.getElementById('step-selector').value) || 1;
+  const stepEl = document.getElementById('step-selector');
+  const step = stepEl ? parseFloat(stepEl.value) || 1 : 1;
   
   itemsDiv.innerHTML = cart.map((c, i) => {
     const p = getProd(c.id);
@@ -694,12 +463,12 @@ function renderCart() {
     `;
   }).join('');
 
-  const discount = parseFloat(discInput.value) || 0;
+  const discount = discInput ? parseFloat(discInput.value) || 0 : 0;
   const deliveryTotal = deliveryCount * 50;
   const finalTotal = Math.max(0, subtotal - discount + deliveryTotal);
   
   totalSpan.textContent = fmt(finalTotal);
-  delCountSpan.textContent = deliveryCount > 0 ? `(توصيل ${deliveryCount}×50 = ${deliveryTotal})` : '';
+  if (delCountSpan) delCountSpan.textContent = deliveryCount > 0 ? `(توصيل ${deliveryCount}×50 = ${deliveryTotal})` : '';
 
   const currentVal = custSelect.value;
   custSelect.innerHTML = `<option value="">${t('cash')}</option>` + 
@@ -728,23 +497,22 @@ function initiateCheckout() {
   if (cart.length === 0) return;
   
   const custId = document.getElementById('cart-cust').value;
-  const discount = parseFloat(document.getElementById('cart-discount').value) || 0;
+  const discInput = document.getElementById('cart-discount');
+  const discount = discInput ? parseFloat(discInput.value) || 0 : 0;
   const isCustomerView = window.location.hash === '#customer';
   
   if (isCustomerView) {
-    // واجهة زبون: نطلب معلومات التوصيل وننشئ طلباً
     showModal(`
       <h3>${t('custInfo')}</h3>
       <input type="text" id="m-cust-name" placeholder="${t('custName')}" required>
       <input type="text" id="m-cust-phone" placeholder="${t('phone')}" required>
       <input type="text" id="m-cust-address" placeholder="${t('address')}" required>
-      <div class="flex-row" style="margin-top:15px;">
+      <div style="display: flex; gap: 8px; margin-top: 10px;">
         <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn btn-primary" onclick="submitOrder(${discount})">${t('submitOrder')}</button>
       </div>
     `);
   } else {
-    // واجهة مدير: إتمام بيع مباشر
     const cust = custId ? getCust(custId) : null;
     finalizeSale(cart, discount, deliveryCount * 50, custId, cust);
   }
@@ -761,16 +529,10 @@ function submitOrder(discount) {
   const deliveryTotal = deliveryCount * 50;
   const total = Math.max(0, subtotal - discount + deliveryTotal);
 
-  const order = {
-    id: uid(), date: nowISO(), items: [...cart], subtotal, discount, delivery: deliveryTotal,
-    total, custName: name, custPhone: phone, custAddress: address, status: 'pending'
-  };
-
-  DB.orders.push(order);
-  saveDB();
+  const order = { id: uid(), date: nowISO(), items: [...cart], subtotal, discount, delivery: deliveryTotal, total, custName: name, custPhone: phone, custAddress: address, status: 'pending' };
+  DB.orders.push(order); saveDB();
   
-  let msg = `*طلب جديد من ${DB.meta.name}*\n`;
-  msg += `الاسم: ${name}\nالرقم: ${phone}\nالعنوان: ${address}\n\n`;
+  let msg = `*طلب جديد من ${DB.meta.name}*\nالاسم: ${name}\nالرقم: ${phone}\nالعنوان: ${address}\n\n`;
   cart.forEach(i => msg += `- ${getProd(i.id).name} (${i.qty}) = ${i.qty * i.price}\n`);
   if(discount > 0) msg += `خصم: -${discount}\n`;
   if(deliveryTotal > 0) msg += `توصيل: +${deliveryTotal}\n`;
@@ -778,59 +540,40 @@ function submitOrder(discount) {
   
   const shopPhone = DB.meta.shopPhone ? DB.meta.shopPhone.replace(/\D/g,'') : '';
   
-  closeModal();
-  cart = []; deliveryCount = 0; document.getElementById('cart-discount').value = '';
+  closeModal(); cart = []; deliveryCount = 0; 
+  const dInp = document.getElementById('cart-discount'); if(dInp) dInp.value = '';
   renderPOS();
   
-  if(shopPhone) {
-    window.open(`https://wa.me/${shopPhone}?text=${encodeURIComponent(msg)}`, '_blank');
-    toast('✅ تم إرسال الطلب بنجاح');
-  } else {
-    toast('⚠️ تم حفظ الطلب، لكن لم يتم إضافة رقم واتساب المحل في الإعدادات.');
-  }
+  if(shopPhone) { window.open(`https://wa.me/${shopPhone}?text=${encodeURIComponent(msg)}`, '_blank'); toast('✅ تم إرسال الطلب'); } 
+  else { toast('⚠️ الطلب محفوظ، لكن رقم واتساب المحل غير موجود.'); }
 }
 
 function finalizeSale(items, discount, delivery, custId, cust) {
   let subtotal = 0, totalCost = 0;
   items.forEach(c => {
     const p = DB.products.find(x => x.id === c.id);
-    p.stock = Number((p.stock - c.qty).toFixed(2));
-    subtotal += c.qty * c.price;
-    totalCost += c.qty * c.cost;
+    if(p) p.stock = Number((p.stock - c.qty).toFixed(2));
+    subtotal += c.qty * c.price; totalCost += c.qty * c.cost;
   });
-
   const total = Math.max(0, subtotal - discount + delivery);
-
-  const sale = {
-    id: uid(), date: nowISO(), items: [...items], total, totalCost, discount, delivery,
-    customerId: custId || null, paid: custId ? 0 : total,
-    custName: cust ? cust.name : null, custPhone: cust ? cust.phone : null
-  };
-
-  DB.sales.push(sale);
-  saveDB();
-  
+  const sale = { id: uid(), date: nowISO(), items: [...items], total, totalCost, discount, delivery, customerId: custId || null, paid: custId ? 0 : total, custName: cust ? cust.name : null, custPhone: cust ? cust.phone : null };
+  DB.sales.push(sale); saveDB();
   setTimeout(() => printReceipt(sale), 300);
-  
-  cart = []; deliveryCount = 0; document.getElementById('cart-discount').value = '';
-  renderPOS();
-  toast('✅ ' + t('success'));
+  cart = []; deliveryCount = 0; 
+  const dInp = document.getElementById('cart-discount'); if(dInp) dInp.value = '';
+  renderPOS(); toast('✅ ' + t('success'));
 }
 
 // --- شاشة الطلبات (للمدير) ---
 function renderOrders() {
   const list = document.getElementById('orders-list');
   if(!list) return;
-  
   const pending = DB.orders.filter(o => o.status === 'pending');
-  
   list.innerHTML = pending.map(o => `
     <div class="card" style="border-right:4px solid var(--ac);">
       <div class="row"><b>${o.custName}</b> <span>${o.custPhone}</span></div>
       <div class="row" style="font-size:12px; color:var(--mu);">${o.custAddress}</div>
-      <div style="margin:10px 0; font-size:14px;">
-        ${o.items.map(i => `<div>• ${getProd(i.id).name} × ${i.qty} = ${i.qty * i.price}</div>`).join('')}
-      </div>
+      <div style="margin:10px 0; font-size:14px;">${o.items.map(i => `<div>• ${getProd(i.id).name} × ${i.qty} = ${i.qty * i.price}</div>`).join('')}</div>
       <div class="row"><b>الإجمالي:</b> <b style="color:var(--ac);">${fmt(o.total)}</b></div>
       <div class="flex-row" style="margin-top:10px;">
         <button class="btn btn-success" onclick="acceptOrder(${o.id})">${t('acceptOrder')}</button>
@@ -841,31 +584,21 @@ function renderOrders() {
 
   const badge = document.getElementById('orders-badge');
   if (badge) {
-    if (pending.length > 0) {
-      badge.style.display = 'inline-block'; badge.textContent = pending.length;
-    } else {
-      badge.style.display = 'none';
-    }
+    if (pending.length > 0) { badge.style.display = 'inline-block'; badge.textContent = pending.length; } 
+    else { badge.style.display = 'none'; }
   }
 }
 
 function acceptOrder(id) {
   const order = DB.orders.find(o => o.id === id);
   if(!order) return;
-  
   finalizeSale(order.items, order.discount, order.delivery, null, { name: order.custName, phone: order.custPhone });
-  
-  order.status = 'accepted';
-  saveDB();
-  renderOrders();
-  toast('✅ تم تحويل الطلب إلى فاتورة');
+  order.status = 'accepted'; saveDB(); renderOrders(); toast('✅ تم تحويل الطلب لفاتورة');
 }
 
 function rejectOrder(id) {
   if(!confirm(t('confirmDel'))) return;
-  DB.orders = DB.orders.filter(o => o.id !== id);
-  saveDB();
-  renderOrders();
+  DB.orders = DB.orders.filter(o => o.id !== id); saveDB(); renderOrders();
 }
 
 // --- شاشة الفواتير ---
@@ -873,7 +606,6 @@ function renderInvoices() {
   const searchEl = document.getElementById('search-invoice');
   const list = document.getElementById('invoices-list');
   if(!list) return;
-  
   const search = searchEl ? searchEl.value.trim() : '';
   let filtered = DB.sales.slice().reverse();
   if (search) filtered = filtered.filter(s => s.id.toString().includes(search));
@@ -883,18 +615,12 @@ function renderInvoices() {
     const cust = s.customerId ? getCust(s.customerId) : (s.custName ? { name: s.custName } : null);
     return `
       <div class="card">
-        <div class="row">
-          <b>${t('invNo')} #${s.id}</b>
-          <span>${date}</span>
-        </div>
+        <div class="row"><b>${t('invNo')} #${s.id}</b><span>${date}</span></div>
         <div class="row" style="color:var(--mu); font-size:12px;">
           <span>${t('cust')}: ${cust ? cust.name : t('cash')}</span>
           <span>${t('status')}: ${s.paid >= s.total ? t('paid') : t('credit')}</span>
         </div>
-        <div class="row" style="font-weight:bold; color:var(--ac);">
-          <span>${t('total')}:</span>
-          <span>${fmt(s.total)}</span>
-        </div>
+        <div class="row" style="font-weight:bold; color:var(--ac);"><span>${t('total')}:</span><span>${fmt(s.total)}</span></div>
         <div class="flex-row" style="margin-top:10px;">
           <button class="btn btn-ghost" onclick="printReceiptById(${s.id})">${t('print')}</button>
           <button class="btn btn-danger" onclick="requestPassword(${s.id})">${t('delete')}</button>
@@ -907,8 +633,8 @@ function renderInvoices() {
 function requestPassword(saleId) {
   showModal(`
     <h3>${t('enterPass')}</h3>
-    <input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:24px; letter-spacing:5px;">
-    <div class="flex-row" style="margin-top:15px;">
+    <input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:20px; letter-spacing:5px;">
+    <div style="display: flex; gap: 8px; margin-top: 10px;">
       <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
       <button class="btn btn-danger" onclick="verifyAndDelete(${saleId})">تأكيد الحذف</button>
     </div>
@@ -917,12 +643,8 @@ function requestPassword(saleId) {
 
 function verifyAndDelete(saleId) {
   const pass = document.getElementById('m-pass').value;
-  if(pass === DB.meta.adminPass) {
-    closeModal();
-    deleteSale(saleId);
-  } else {
-    toast('❌ ' + t('wrongPass'));
-  }
+  if(pass === DB.meta.adminPass) { closeModal(); deleteSale(saleId); } 
+  else { toast('❌ ' + t('wrongPass')); }
 }
 
 function deleteSale(id) {
@@ -932,10 +654,7 @@ function deleteSale(id) {
       const p = DB.products.find(x => x.id === item.id);
       if(p) p.stock = Number((p.stock + item.qty).toFixed(2));
     });
-    DB.sales.splice(idx, 1);
-    saveDB();
-    renderInvoices();
-    toast('✅ تم الحذف');
+    DB.sales.splice(idx, 1); saveDB(); renderInvoices(); toast('✅ تم الحذف');
   }
 }
 
@@ -943,19 +662,15 @@ function deleteSale(id) {
 function renderInventory() {
   const buyProd = document.getElementById('buy-prod');
   if(buyProd) buyProd.innerHTML = DB.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-  
   const list = document.getElementById('inventory-list');
   if(!list) return;
-  
   list.innerHTML = `<h3>${t('currentProds')}</h3>` + DB.products.map(p => `
     <div class="row" style="flex-direction:column; align-items:flex-start; gap:5px;">
       <div style="display:flex; justify-content:space-between; width:100%;">
-        <b>${p.name}</b>
-        <span style="color:${p.stock <= 0 ? 'var(--bad)' : 'var(--ok)'}">${t('stock')}: ${p.stock}</span>
+        <b>${p.name}</b><span style="color:${p.stock <= 0 ? 'var(--bad)' : 'var(--ok)'}">${t('stock')}: ${p.stock}</span>
       </div>
       <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; color:var(--mu);">
-        <span>${t('cost')}: ${fmt(p.cost)}</span>
-        <span>${t('price')}: ${fmt(p.price)}</span>
+        <span>${t('cost')}: ${fmt(p.cost)}</span><span>${t('price')}: ${fmt(p.price)}</span>
       </div>
       <button class="btn btn-danger" style="padding:5px; font-size:12px; width:auto;" onclick="requestPasswordProd(${p.id})">${t('delProd')}</button>
     </div>
@@ -965,8 +680,8 @@ function renderInventory() {
 function requestPasswordProd(prodId) {
   showModal(`
     <h3>أدخل كلمة السر لحذف المنتج:</h3>
-    <input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:24px;">
-    <div class="flex-row" style="margin-top:15px;">
+    <input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:20px;">
+    <div style="display: flex; gap: 8px; margin-top: 10px;">
       <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
       <button class="btn btn-danger" onclick="verifyAndDeleteProd(${prodId})">تأكيد الحذف</button>
     </div>
@@ -976,12 +691,9 @@ function requestPasswordProd(prodId) {
 function verifyAndDeleteProd(prodId) {
   const pass = document.getElementById('m-pass').value;
   if(pass === DB.meta.adminPass) {
-    closeModal();
-    DB.products = DB.products.filter(p => p.id !== prodId);
+    closeModal(); DB.products = DB.products.filter(p => p.id !== prodId);
     saveDB(); renderInventory(); toast('✅');
-  } else {
-    toast('❌ ' + t('wrongPass'));
-  }
+  } else { toast('❌ ' + t('wrongPass')); }
 }
 
 function addProduct() {
@@ -1011,19 +723,14 @@ function buyStock() {
 function renderDebts() {
   const list = document.getElementById('debts-list');
   if(!list) return;
-  
   list.innerHTML = DB.customers.map(c => {
     let debt = 0;
     DB.sales.filter(s => s.customerId === c.id).forEach(s => debt += (s.total - s.paid));
     const waText = encodeURIComponent(`مرحباً ${c.name}، رصيدك المستحق لدى ${DB.meta.name} هو: ${debt.toFixed(2)} ${DB.meta.currency}`);
     const waLink = c.phone ? `https://wa.me/${c.phone.replace(/\D/g,'')}?text=${waText}` : '#';
-
     return `
       <div class="card">
-        <div class="row">
-          <b>${c.name}</b>
-          <b style="color:${debt > 0 ? 'var(--bad)' : 'var(--ok)'}">${fmt(debt)}</b>
-        </div>
+        <div class="row"><b>${c.name}</b><b style="color:${debt > 0 ? 'var(--bad)' : 'var(--ok)'}">${fmt(debt)}</b></div>
         <div class="flex-row" style="margin-top:10px;">
           <input type="number" id="pay-${c.id}" placeholder="${t('pay')}" style="margin:0;">
           <button class="btn btn-success" onclick="payDebt(${c.id})">${t('pay')}</button>
@@ -1051,8 +758,7 @@ function payDebt(id) {
     if (remaining <= 0) break;
     const owed = s.total - s.paid;
     const pay = Math.min(owed, remaining);
-    s.paid += pay;
-    remaining -= pay;
+    s.paid += pay; remaining -= pay;
   }
   saveDB(); renderDebts(); toast('✅');
 }
@@ -1068,7 +774,6 @@ function renderReports() {
   if(document.getElementById('rep-cost')) document.getElementById('rep-cost').textContent = fmt(totalCost);
   if(document.getElementById('rep-exp')) document.getElementById('rep-exp').textContent = fmt(expenses);
   if(document.getElementById('rep-net')) document.getElementById('rep-net').textContent = fmt(totalSales - totalCost - expenses);
-  
   if(document.getElementById('set-shop-name')) document.getElementById('set-shop-name').value = DB.meta.name;
   if(document.getElementById('set-currency')) document.getElementById('set-currency').value = DB.meta.currency;
   if(document.getElementById('set-shop-phone')) document.getElementById('set-shop-phone').value = DB.meta.shopPhone || '';
@@ -1171,7 +876,7 @@ function wipeData() {
 }
 
 // ==========================================
-// 5. التشغيل الأولي (مع حماية من الأخطاء)
+// 5. التشغيل الأولي
 // ==========================================
 window.onload = () => {
   try {
