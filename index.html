@@ -4,19 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#E8590C">
-<title>نظام إدارة المحل v3.0</title>
+<title>نظام إدارة المحل v5.0 (سحابي)</title>
 <link rel="manifest" href='data:application/manifest+json,{"name":"مدير المحل","short_name":"المحل","start_url":".","display":"standalone","background_color":"#FFF7ED","theme_color":"#E8590C","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/1998/1998610.png","sizes":"512x512","type":"image/png"}]}'>
 <style>
-:root {
-  --bg: #f4f6f8; --card: #fff; --tx: #2d3748; --mu: #718096; --bd: #e2e8f0;
-  --ac: #E8590C; --ac2: #FF8A3D; --ok: #38a169; --bad: #e53e3e;
-  --hd: linear-gradient(135deg, #FF8A3D, #E8590C); --sh: 0 4px 6px rgba(0,0,0,0.05);
-  --r: 12px;
-}
-[data-theme="dark"] {
-  --bg: #1a202c; --card: #2d3748; --tx: #f7fafc; --mu: #a0aec0; --bd: #4a5568;
-  --hd: linear-gradient(135deg, #c05621, #9c4221); --sh: 0 4px 6px rgba(0,0,0,0.3);
-}
+:root { --bg: #f4f6f8; --card: #fff; --tx: #2d3748; --mu: #718096; --bd: #e2e8f0; --ac: #E8590C; --ac2: #FF8A3D; --ok: #38a169; --bad: #e53e3e; --hd: linear-gradient(135deg, #FF8A3D, #E8590C); --sh: 0 4px 6px rgba(0,0,0,0.05); --r: 12px; }
+[data-theme="dark"] { --bg: #1a202c; --card: #2d3748; --tx: #f7fafc; --mu: #a0aec0; --bd: #4a5568; --hd: linear-gradient(135deg, #c05621, #9c4221); --sh: 0 4px 6px rgba(0,0,0,0.3); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--tx); font-family: system-ui, -apple-system, sans-serif; transition: background 0.3s; }
 header { background: var(--hd); color: #fff; padding: 15px; display: flex; justify-content: space-between; align-items: center; border-radius: 0 0 15px 15px; position: sticky; top: 0; z-index: 10; box-shadow: var(--sh); }
@@ -59,27 +51,27 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 .tab-content { display: none; }
 .tab-content.active { display: block; animation: fadeIn 0.3s; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-/* --- تصغير النافذة المنبثقة --- */
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 100; display: none; justify-content: center; align-items: center; padding: 10px; }
 .modal-overlay.active { display: flex; }
 .modal-box { background: var(--card); padding: 15px; border-radius: 12px; width: 100%; max-width: 260px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); text-align: center; }
 .modal-box h3 { font-size: 15px; margin: 0 0 10px 0; }
 .modal-box input { padding: 8px; font-size: 13px; margin-bottom: 8px; text-align: center; }
 .modal-box .btn { padding: 8px; font-size: 13px; }
-
 .badge { background: var(--bad); color: #fff; padding: 2px 6px; border-radius: 10px; font-size: 12px; margin-right: 5px; }
 #print-area { display: none; }
-@media print {
-  body > *:not(#print-area) { display: none !important; }
-  #print-area { display: block !important; position: static; width: 100%; color: #000; font-family: monospace; }
-}
+@media print { body > *:not(#print-area) { display: none !important; } #print-area { display: block !important; position: static; width: 100%; color: #000; font-family: monospace; } }
 </style>
 </head>
 <body>
 
+<div id="loading-overlay" style="position:fixed; inset:0; background:var(--bg); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+  <div style="width:40px; height:40px; border:4px solid var(--bd); border-top-color:var(--ac); border-radius:50%; animation:spin 1s linear infinite;"></div>
+  <p style="margin-top:15px; color:var(--mu);">جاري الاتصال بالسحابة...</p>
+</div>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+
 <header>
-  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span style="font-size:10px; opacity:0.7;">v3.0</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
+  <h1>🍗 <span id="ui-shop-name">فروج الشام</span> <span style="font-size:10px; opacity:0.7;">v5.0 ☁️</span> <span id="cust-mode-badge" style="display:none; font-size:12px; background:#fff; color:var(--ac); padding:2px 5px; border-radius:5px;">واجهة زبون</span></h1>
   <div class="btns">
     <button onclick="toggleLang()" id="lang-btn">EN</button>
     <button onclick="toggleTheme()">🌓</button>
@@ -87,7 +79,6 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
 </header>
 
 <main>
-  <!-- شاشة البيع -->
   <div id="tab-pos" class="tab-content active">
     <div class="flex-row" style="margin-bottom:10px;">
       <input type="text" id="pos-search" placeholder="بحث عن منتج..." oninput="renderPOS()" style="margin:0; flex:2;">
@@ -106,129 +97,56 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
     <div class="grid" id="pos-grid"></div>
   </div>
 
-  <!-- شاشة الطلبات -->
   <div id="tab-orders" class="tab-content">
     <h2>طلبات الزبائن المعلقة</h2>
     <div id="orders-list"></div>
   </div>
 
-  <!-- شاشة الفواتير -->
   <div id="tab-invoices" class="tab-content">
-    <div class="card">
-      <input type="text" id="search-invoice" placeholder="ابحث برقم الفاتورة..." oninput="renderInvoices()">
-    </div>
+    <div class="card"><input type="text" id="search-invoice" placeholder="ابحث برقم الفاتورة..." oninput="renderInvoices()"></div>
     <div id="invoices-list"></div>
   </div>
 
-  <!-- شاشة المخزون -->
   <div id="tab-inventory" class="tab-content">
     <div class="card">
       <h3>إضافة منتج جديد</h3>
       <input type="text" id="new-prod-name" placeholder="اسم المنتج (مثال: فروج كامل)">
-      <div class="flex-row">
-        <input type="number" id="new-prod-cost" placeholder="سعر الشراء">
-        <input type="number" id="new-prod-price" placeholder="سعر البيع">
-      </div>
-      <div class="flex-row">
-        <select id="new-prod-cat">
-          <option value="ch">دجاج</option>
-          <option value="sp">بهارات</option>
-          <option value="eg">بيض</option>
-        </select>
-        <select id="new-prod-unit">
-          <option value="kg">كيلوغرام</option>
-          <option value="pc">قطعة</option>
-          <option value="tr">طبق</option>
-        </select>
-      </div>
+      <div class="flex-row"><input type="number" id="new-prod-cost" placeholder="سعر الشراء"><input type="number" id="new-prod-price" placeholder="سعر البيع"></div>
+      <div class="flex-row"><select id="new-prod-cat"><option value="ch">دجاج</option><option value="sp">بهارات</option><option value="eg">بيض</option></select><select id="new-prod-unit"><option value="kg">كيلوغرام</option><option value="pc">قطعة</option><option value="tr">طبق</option></select></div>
       <button class="btn btn-primary" onclick="addProduct()">إضافة المنتج</button>
     </div>
-    
-    <div class="card">
-      <h3>شراء بضاعة (إدخال مخزون)</h3>
-      <select id="buy-prod"></select>
-      <div class="flex-row">
-        <input type="number" id="buy-qty" placeholder="الكمية">
-        <input type="number" id="buy-cost" placeholder="سعر الشراء للوحدة">
-      </div>
-      <button class="btn btn-success" onclick="buyStock()">تسجيل الشراء</button>
-    </div>
-
+    <div class="card"><h3>شراء بضاعة (إدخال مخزون)</h3><select id="buy-prod"></select><div class="flex-row"><input type="number" id="buy-qty" placeholder="الكمية"><input type="number" id="buy-cost" placeholder="سعر الشراء للوحدة"></div><button class="btn btn-success" onclick="buyStock()">تسجيل الشراء</button></div>
     <div class="card" id="inventory-list"></div>
   </div>
 
-  <!-- شاشة الديون -->
   <div id="tab-debts" class="tab-content">
-    <div class="card">
-      <h3>إضافة زبون جديد</h3>
-      <input type="text" id="new-cust-name" placeholder="اسم الزبون">
-      <input type="text" id="new-cust-phone" placeholder="رقم الواتساب (مثال: 9647701234567)">
-      <button class="btn btn-primary" onclick="addCustomer()">إضافة الزبون</button>
-    </div>
+    <div class="card"><h3>إضافة زبون جديد</h3><input type="text" id="new-cust-name" placeholder="اسم الزبون"><input type="text" id="new-cust-phone" placeholder="رقم الواتساب"><button class="btn btn-primary" onclick="addCustomer()">إضافة الزبون</button></div>
     <div id="debts-list"></div>
   </div>
 
-  <!-- شاشة التقارير والإعدادات -->
   <div id="tab-reports" class="tab-content">
-    <div class="card">
-      <h3>أرباح اليوم</h3>
-      <div class="row"><span>المبيعات:</span> <b id="rep-sales">0</b></div>
-      <div class="row"><span>تكلفة البضاعة:</span> <b id="rep-cost">0</b></div>
-      <div class="row"><span>المصاريف:</span> <b id="rep-exp">0</b></div>
-      <div class="row" style="color:var(--ok); font-size:18px;"><span>صافي الربح:</span> <b id="rep-net">0</b></div>
-    </div>
-
-    <div class="card">
-      <h3>تسجيل مصروف</h3>
-      <input type="text" id="exp-desc" placeholder="وصف المصروف (إيجار، كهرباء...)">
-      <input type="number" id="exp-amount" placeholder="المبلغ">
-      <button class="btn btn-primary" onclick="addExpense()">تسجيل المصروف</button>
-    </div>
-
+    <div class="card"><h3>أرباح اليوم</h3><div class="row"><span>المبيعات:</span> <b id="rep-sales">0</b></div><div class="row"><span>تكلفة البضاعة:</span> <b id="rep-cost">0</b></div><div class="row"><span>المصاريف:</span> <b id="rep-exp">0</b></div><div class="row" style="color:var(--ok); font-size:18px;"><span>صافي الربح:</span> <b id="rep-net">0</b></div></div>
+    <div class="card"><h3>تسجيل مصروف</h3><input type="text" id="exp-desc" placeholder="وصف المصروف"><input type="number" id="exp-amount" placeholder="المبلغ"><button class="btn btn-primary" onclick="addExpense()">تسجيل المصروف</button></div>
     <div class="card">
       <h3>إعدادات النظام</h3>
       <input type="text" id="set-shop-name" placeholder="اسم المحل">
-      <input type="text" id="set-currency" placeholder="العملة (مثال: ل.س)">
-      <input type="text" id="set-shop-phone" placeholder="رقم واتساب المحل (لإرسال الطلبات)">
-      <input type="password" id="set-admin-pass" placeholder="كلمة سر حذف الفواتير والمنتجات">
-      
-      <button class="btn btn-primary" style="margin-bottom:10px;" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-      
-      <div class="flex-row" style="margin-top:10px; margin-bottom:10px;">
-        <button class="btn btn-ghost" onclick="copyStoreLink()">🔗 نسخ رابط المتجر للزبائن</button>
-      </div>
-
-      <div class="flex-row" style="margin-top:10px;">
-        <button class="btn btn-ghost" onclick="exportData()">نسخ احتياطي ⬇️</button>
-        <button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">استيراد ⬆️</button>
-      </div>
+      <input type="text" id="set-currency" placeholder="العملة">
+      <input type="text" id="set-shop-phone" placeholder="رقم واتساب المحل">
+      <input type="password" id="set-admin-pass" placeholder="كلمة سر الحذف">
+      <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+      <div class="flex-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="copyStoreLink()">🔗 نسخ رابط المتجر</button></div>
+      <div class="flex-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="exportData()">نسخ احتياطي ⬇️</button><button class="btn btn-ghost" onclick="document.getElementById('import-file').click()">استيراد ⬆️</button></div>
       <input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)">
-      
       <button class="btn btn-danger" style="margin-top:20px;" onclick="wipeData()">🗑️ حذف جميع البيانات</button>
     </div>
   </div>
 </main>
 
-<!-- سلة المشتريات -->
 <div id="cart-panel" class="cart-panel" style="display:none;">
   <div class="cart-items" id="cart-items"></div>
-  
-  <div class="flex-row" style="margin-bottom:5px;">
-    <input type="number" id="cart-discount" placeholder="خصم" style="margin:0; text-align:center;" oninput="renderCart()">
-    <button class="btn btn-ghost" onclick="addDelivery()" style="margin:0; padding:5px; font-size:14px;">توصيل +50</button>
-  </div>
-
-  <div class="total-box" style="margin:5px 0;">
-    <span>الإجمالي: <span id="cart-total">0</span></span>
-    <span id="delivery-count" style="font-size:12px; color:var(--mu);"></span>
-  </div>
-
-  <div class="flex-row">
-    <select id="cart-cust" style="flex:2;">
-      <option value="">زبون عابر</option>
-    </select>
-    <button class="btn btn-primary" style="flex:1;" onclick="initiateCheckout()" id="checkout-btn">إتمام البيع</button>
-  </div>
+  <div class="flex-row" style="margin-bottom:5px;"><input type="number" id="cart-discount" placeholder="خصم" style="margin:0; text-align:center;" oninput="renderCart()"><button class="btn btn-ghost" onclick="addDelivery()" style="margin:0; padding:5px; font-size:14px;">توصيل +50</button></div>
+  <div class="total-box" style="margin:5px 0;"><span>الإجمالي: <span id="cart-total">0</span></span><span id="delivery-count" style="font-size:12px; color:var(--mu);"></span></div>
+  <div class="flex-row"><select id="cart-cust" style="flex:2;"><option value="">زبون عابر</option></select><button class="btn btn-primary" style="flex:1;" onclick="initiateCheckout()" id="checkout-btn">إتمام البيع</button></div>
 </div>
 
 <nav>
@@ -240,17 +158,38 @@ input, select { width: 100%; padding: 10px; border: 1px solid var(--bd); border-
   <button onclick="switchTab('reports')" id="nav-reports"><i>⚙️</i> إعدادات</button>
 </nav>
 
-<!-- Modal -->
-<div id="modal-container" class="modal-overlay">
-  <div class="modal-box" id="modal-content"></div>
-</div>
-
+<div id="modal-container" class="modal-overlay"><div class="modal-box" id="modal-content"></div></div>
 <div id="toast" class="toast"></div>
 <div id="print-area"></div>
 
-<script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, collection, onSnapshot, doc, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
 // ==========================================
-// 1. الترجمة (i18n)
+// 1. إعدادات Firebase الخاصة بك
+// ==========================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDgWRFhW8N1yEfhG1ZOnodQQu2dDlZA16M",
+  authDomain: "fruj-alsham.firebaseapp.com",
+  projectId: "fruj-alsham",
+  storageBucket: "fruj-alsham.firebasestorage.app",
+  messagingSenderId: "1040213153903",
+  appId: "1:1040213153903:web:d820906f8ed051a16d559a",
+  measurementId: "G-HGBM32DRH1"
+};
+
+let app, db;
+try {
+  app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  console.log("Firebase Connected Successfully!");
+} catch (e) {
+  console.error("Firebase init error:", e);
+}
+
+// ==========================================
+// 2. الترجمة
 // ==========================================
 let currentLang = 'ar';
 try { currentLang = localStorage.getItem('fruj_lang') || 'ar'; } catch(e) {}
@@ -262,48 +201,60 @@ const dict = {
 const t = key => dict[currentLang][key] || key;
 
 // ==========================================
-// 2. إدارة البيانات (مع درع حماية)
+// 3. البيانات والدوال
 // ==========================================
 let DB = { meta: { name: 'فروج الشام', currency: 'ل.س', adminPass: '2003', customerMode: false, shopPhone: '' }, products: [], sales: [], purchases: [], expenses: [], customers: [], orders: [] };
 let cart = [];
 let deliveryCount = 0;
 let currentFilter = 'all';
 
-function loadDB() {
-  try {
-    let data = localStorage.getItem('fruj_system_db');
-    if (data) {
-      let parsed = JSON.parse(data);
-      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) DB = parsed;
-    }
-  } catch (e) { DB = {}; }
-  
-  if (typeof DB !== 'object' || DB === null) DB = {};
-  if (!DB.meta || typeof DB.meta !== 'object') DB.meta = {};
-  if (!DB.meta.name) DB.meta.name = 'فروج الشام';
-  if (!DB.meta.currency) DB.meta.currency = 'ل.س';
-  if (!DB.meta.adminPass) DB.meta.adminPass = '2003';
-  if (DB.meta.customerMode === undefined) DB.meta.customerMode = false;
-  if (DB.meta.shopPhone === undefined) DB.meta.shopPhone = '';
-  
-  if (!Array.isArray(DB.products)) DB.products = [];
-  if (!Array.isArray(DB.sales)) DB.sales = [];
-  if (!Array.isArray(DB.purchases)) DB.purchases = [];
-  if (!Array.isArray(DB.expenses)) DB.expenses = [];
-  if (!Array.isArray(DB.customers)) DB.customers = [];
-  if (!Array.isArray(DB.orders)) DB.orders = [];
-  
-  if (DB.products.length === 0) {
-    DB.products = [
-      { id: 1, name: 'فروج كامل', cat: 'ch', cost: 50000, price: 70000, stock: 20, unit: 'kg' },
-      { id: 2, name: 'صدر دجاج', cat: 'ch', cost: 60000, price: 80000, stock: 15, unit: 'kg' }
-    ];
-  }
-  saveDB();
+async function saveToCloud(collectionName, id, data) {
+  if (!db) return;
+  try { await setDoc(doc(db, collectionName, String(id)), data); } catch(e) { console.error(e); }
+}
+async function deleteFromCloud(collectionName, id) {
+  if (!db) return;
+  try { await deleteDoc(doc(db, collectionName, String(id))); } catch(e) { console.error(e); }
 }
 
-function saveDB() {
-  try { localStorage.setItem('fruj_system_db', JSON.stringify(DB)); } catch(e) {}
+function listenToCloud() {
+  if (!db) return;
+  
+  onSnapshot(collection(db, "products"), (snap) => {
+    DB.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('pos-grid')) renderPOS();
+    if (document.getElementById('inventory-list')) renderInventory();
+    const lo = document.getElementById('loading-overlay');
+    if(lo) lo.style.display = 'none';
+  });
+
+  onSnapshot(collection(db, "orders"), (snap) => {
+    DB.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('orders-list')) renderOrders();
+    updateOrdersBadge();
+  });
+
+  onSnapshot(collection(db, "sales"), (snap) => {
+    DB.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('invoices-list')) renderInvoices();
+  });
+
+  onSnapshot(doc(db, "settings", "main"), (docSnap) => {
+    if (docSnap.exists()) {
+      DB.meta = { ...DB.meta, ...docSnap.data() };
+      if (document.getElementById('ui-shop-name')) document.getElementById('ui-shop-name').textContent = DB.meta.name;
+    }
+  });
+
+  onSnapshot(collection(db, "customers"), (snap) => {
+    DB.customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('debts-list')) renderDebts();
+  });
+
+  onSnapshot(collection(db, "expenses"), (snap) => {
+    DB.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (document.getElementById('rep-net')) renderReports();
+  });
 }
 
 const uid = () => Math.floor(Math.random() * 1000000);
@@ -313,463 +264,369 @@ const fmt = n => Number(n).toLocaleString('en-US', {maximumFractionDigits: 2}) +
 const todayStr = () => new Date().toISOString().split('T')[0];
 const nowISO = () => new Date().toISOString();
 
-function toast(msg) {
-  const el = document.getElementById('toast');
-  if(!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2500);
+function toast(msg) { const el = document.getElementById('toast'); if(!el) return; el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2500); }
+
+function toggleTheme() { const html = document.documentElement; if (html.getAttribute('data-theme') === 'dark') { html.removeAttribute('data-theme'); localStorage.setItem('fruj_theme', 'light'); } else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('fruj_theme', 'dark'); } }
+function toggleLang() { currentLang = currentLang  === 'ar' ? 'en' : 'ar'; 
+  localStorage.setItem('fruj_lang', currentLang); 
+  document.documentElement.lang = currentLang; 
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr'; 
+  document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي'; 
+  const activeTabEl = document.querySelector('.tab-content.active'); 
+  if (activeTabEl) switchTab(activeTabEl.id.replace('tab-', '')); 
 }
 
-function toggleTheme() {
-  const html = document.documentElement;
-  if (html.getAttribute('data-theme') === 'dark') {
-    html.removeAttribute('data-theme'); try{localStorage.setItem('fruj_theme', 'light');}catch(e){}
-  } else {
-    html.setAttribute('data-theme', 'dark'); try{localStorage.setItem('fruj_theme', 'dark');}catch(e){}
+function updateOrdersBadge() {
+  const pending = DB.orders.filter(o => o.status === 'pending');
+  const badge = document.getElementById('orders-badge');
+  if (badge) { 
+    if (pending.length > 0) { 
+      badge.style.display = 'inline-block'; 
+      badge.textContent = pending.length; 
+    } else { 
+      badge.style.display = 'none'; 
+    } 
   }
 }
 
-function toggleLang() {
-  currentLang = currentLang === 'ar' ? 'en' : 'ar';
-  try{localStorage.setItem('fruj_lang', currentLang);}catch(e){}
-  document.documentElement.lang = currentLang;
-  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-  const lb = document.getElementById('lang-btn');
-  if(lb) lb.textContent = currentLang === 'ar' ? 'EN' : 'عربي';
-  const activeTabEl = document.querySelector('.tab-content.active');
-  if (activeTabEl) switchTab(activeTabEl.id.replace('tab-', ''));
-}
-
-// ==========================================
-// 3. التنقل والواجهة
-// ==========================================
 function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
-  
   const targetTab = document.getElementById('tab-' + tabId);
   if(targetTab) targetTab.classList.add('active');
-  
   const navMap = { pos: 'navPos', orders: 'navOrders', invoices: 'navInv', inventory: 'navStock', debts: 'navDebt', reports: 'navSet' };
   const icons = { pos: '🛒', orders: '📦', invoices: '🧾', inventory: '📊', debts: '👥', reports: '⚙️' };
-  
-  document.querySelectorAll('nav button').forEach(btn => {
-    const id = btn.id.replace('nav-', '');
-    btn.innerHTML = `<i>${icons[id]}</i> ${t(navMap[id])} ${id === 'orders' ? '<span id="orders-badge" class="badge" style="display:none">0</span>' : ''}`;
-    if(id === tabId) btn.classList.add('active');
+  document.querySelectorAll('nav button').forEach(btn => { 
+    const id = btn.id.replace('nav-', ''); 
+    btn.innerHTML = `<i>${icons[id]}</i> ${t(navMap[id])} ${id === 'orders' ? '<span id="orders-badge" class="badge" style="display:none">0</span>' : ''}`; 
+    if(id === tabId) btn.classList.add('active'); 
   });
-
-  if (tabId === 'pos') renderPOS();
-  if (tabId === 'orders') renderOrders();
-  if (tabId === 'invoices') renderInvoices();
-  if (tabId === 'inventory') renderInventory();
-  if (tabId === 'debts') renderDebts();
+  if (tabId === 'pos') renderPOS(); 
+  if (tabId === 'orders') renderOrders(); 
+  if (tabId === 'invoices') renderInvoices(); 
+  if (tabId === 'inventory') renderInventory(); 
+  if (tabId === 'debts') renderDebts(); 
   if (tabId === 'reports') renderReports();
-
-  const cp = document.getElementById('cart-panel');
+  const cp = document.getElementById('cart-panel'); 
   if(cp) cp.style.display = (tabId === 'pos' && cart.length > 0) ? 'flex' : 'none';
+  updateOrdersBadge();
 }
 
-function filterCat(cat, btn) {
-  currentFilter = cat;
-  document.querySelectorAll('#pos-cats button').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  renderPOS();
+function filterCat(cat, btn) { 
+  currentFilter = cat; 
+  document.querySelectorAll('#pos-cats button').forEach(b => b.classList.remove('active')); 
+  btn.classList.add('active'); 
+  renderPOS(); 
 }
 
-function copyStoreLink() {
-  const url = window.location.href.split('#')[0] + '#customer';
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url).then(() => toast('✅ تم نسخ الرابط!')).catch(() => prompt('انسخ الرابط:', url));
-  } else {
-    prompt('انسخ الرابط:', url);
-  }
+function copyStoreLink() { 
+  const url = window.location.href.split('#')[0] + '#customer'; 
+  if (navigator.clipboard) { 
+    navigator.clipboard.writeText(url).then(() => toast('✅ تم نسخ الرابط!')).catch(() => prompt('انسخ الرابط:', url)); 
+  } else { 
+    prompt('انسخ الرابط:', url); 
+  } 
 }
 
-// --- شاشة البيع ---
 function renderPOS() {
-  const grid = document.getElementById('pos-grid');
+  const grid = document.getElementById('pos-grid'); 
   if(!grid) return;
-  const searchInput = document.getElementById('pos-search');
+  const searchInput = document.getElementById('pos-search'); 
   const search = searchInput ? searchInput.value.toLowerCase() : '';
-  
   let filtered = DB.products;
   if(currentFilter !== 'all') filtered = filtered.filter(p => p.cat === currentFilter);
   if(search) filtered = filtered.filter(p => p.name.toLowerCase().includes(search));
-
-  grid.innerHTML = filtered.map(p => `
-    <div class="prod-btn" onclick="addToCart(${p.id})">
-      <strong>${p.name}</strong>
-      <span class="price">${fmt(p.price)}</span>
-      <span style="font-size:11px; ${p.stock <= 0 ? 'color:red' : ''}">${t('stock')}: ${p.stock}</span>
-    </div>
-  `).join('') || `<p style="grid-column:1/-1;text-align:center;">${t('noInv')}</p>`;
-  
+  grid.innerHTML = filtered.map(p => `<div class="prod-btn" onclick="addToCart('${p.id}')"><strong>${p.name}</strong><span class="price">${fmt(p.price)}</span><span style="font-size:11px; ${p.stock <= 0 ? 'color:red' : ''}">${t('stock')}: ${p.stock}</span></div>`).join('') || `<p style="grid-column:1/-1;text-align:center;">${t('noInv')}</p>`;
   renderCart();
 }
 
 function addToCart(id) {
-  const p = getProd(id);
-  const stepEl = document.getElementById('step-selector');
+  const p = getProd(id); 
+  const stepEl = document.getElementById('step-selector'); 
   const step = stepEl ? parseFloat(stepEl.value) : 1;
   if (p.stock < step) return toast(`⚠️ ${t('stock')} ${p.stock}`);
-  
   const item = cart.find(c => c.id === id);
-  if (item) {
-    if (item.qty + step > p.stock) return toast('⚠️ Max stock');
-    item.qty = Number((item.qty + step).toFixed(2));
-  } else {
-    cart.push({ id, qty: step, price: p.price, cost: p.cost });
+  if (item) { 
+    if (item.qty + step > p.stock) return toast('⚠️ Max stock'); 
+    item.qty = Number((item.qty + step).toFixed(2)); 
+  } else { 
+    cart.push({ id, qty: step, price: p.price, cost: p.cost }); 
   }
   renderCart();
 }
 
 function renderCart() {
-  const panel = document.getElementById('cart-panel');
-  const itemsDiv = document.getElementById('cart-items');
+  const panel = document.getElementById('cart-panel'); 
+  const itemsDiv = document.getElementById('cart-items'); 
   const totalSpan = document.getElementById('cart-total');
-  const custSelect = document.getElementById('cart-cust');
-  const discInput = document.getElementById('cart-discount');
+  const custSelect = document.getElementById('cart-cust'); 
+  const discInput = document.getElementById('cart-discount'); 
   const delCountSpan = document.getElementById('delivery-count');
-
+  
   if (!panel || !itemsDiv || !totalSpan || !custSelect) return;
-
-  if (cart.length === 0) {
+  
+  if (cart.length === 0) { 
     panel.style.display = 'none'; 
     if(discInput) discInput.value = ''; 
-    deliveryCount = 0;
-    return;
+    deliveryCount = 0; 
+    return; 
   }
+  
   panel.style.display = 'flex';
-
-  let subtotal = 0;
-  const stepEl = document.getElementById('step-selector');
+  let subtotal = 0; 
+  const stepEl = document.getElementById('step-selector'); 
   const step = stepEl ? parseFloat(stepEl.value) || 1 : 1;
   
-  itemsDiv.innerHTML = cart.map((c, i) => {
-    const p = getProd(c.id);
-    subtotal += c.qty * c.price;
-    return `
-      <div class="cart-row">
-        <span>${p.name}</span>
-        <div class="qty-ctrl">
-          <button onclick="updateCart(${i}, -${step})">-</button>
-          <b>${c.qty}</b>
-          <button onclick="updateCart(${i}, ${step})">+</button>
-        </div>
-        <b>${fmt(c.qty * c.price)}</b>
-      </div>
-    `;
+  itemsDiv.innerHTML = cart.map((c, i) => { 
+    const p = getProd(c.id); 
+    subtotal += c.qty * c.price; 
+    return `<div class="cart-row"><span>${p.name}</span><div class="qty-ctrl"><button onclick="updateCart(${i}, -${step})">-</button><b>${c.qty}</b><button onclick="updateCart(${i}, ${step})">+</button></div><b>${fmt(c.qty * c.price)}</b></div>`; 
   }).join('');
-
-  const discount = discInput ? parseFloat(discInput.value) || 0 : 0;
-  const deliveryTotal = deliveryCount * 50;
+  
+  const discount = discInput ? parseFloat(discInput.value) || 0 : 0; 
+  const deliveryTotal = deliveryCount * 50; 
   const finalTotal = Math.max(0, subtotal - discount + deliveryTotal);
   
-  totalSpan.textContent = fmt(finalTotal);
+  totalSpan.textContent = fmt(finalTotal); 
   if (delCountSpan) delCountSpan.textContent = deliveryCount > 0 ? `(توصيل ${deliveryCount}×50 = ${deliveryTotal})` : '';
-
-  const currentVal = custSelect.value;
-  custSelect.innerHTML = `<option value="">${t('cash')}</option>` + 
-    DB.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+  
+  const currentVal = custSelect.value; 
+  custSelect.innerHTML = `<option value="">${t('cash')}</option>` + DB.customers.map(c => `<option value="${c.id}">${c.name}</option>`).join(''); 
   custSelect.value = currentVal;
 }
 
-function updateCart(index, delta) {
-  const item = cart[index];
-  const p = getProd(item.id);
-  let newQty = Number((item.qty + delta).toFixed(2));
-  if (newQty > p.stock) return toast('⚠️ Max stock');
-  item.qty = newQty;
-  if (item.qty <= 0) cart.splice(index, 1);
-  renderCart();
+function updateCart(index, delta) { 
+  const item = cart[index]; 
+  const p = getProd(item.id); 
+  let newQty = Number((item.qty + delta).toFixed(2)); 
+  if (newQty > p.stock) return toast('⚠️ Max stock'); 
+  item.qty = newQty; 
+  if (item.qty <= 0) cart.splice(index, 1); 
+  renderCart(); 
 }
 
-function addDelivery() {
-  deliveryCount++;
-  renderCart();
-  toast(`🛵 تمت إضافة رسوم توصيل (${deliveryCount * 50})`);
+function addDelivery() { 
+  deliveryCount++; 
+  renderCart(); 
+  toast(`🛵 تمت إضافة رسوم توصيل (${deliveryCount * 50})`); 
 }
 
-// --- إتمام البيع / الطلب ---
 function initiateCheckout() {
   if (cart.length === 0) return;
-  
-  const custId = document.getElementById('cart-cust').value;
-  const discInput = document.getElementById('cart-discount');
+  const custId = document.getElementById('cart-cust').value; 
+  const discInput = document.getElementById('cart-discount'); 
   const discount = discInput ? parseFloat(discInput.value) || 0 : 0;
   const isCustomerView = window.location.hash === '#customer';
   
   if (isCustomerView) {
-    showModal(`
-      <h3>${t('custInfo')}</h3>
-      <input type="text" id="m-cust-name" placeholder="${t('custName')}" required>
-      <input type="text" id="m-cust-phone" placeholder="${t('phone')}" required>
-      <input type="text" id="m-cust-address" placeholder="${t('address')}" required>
-      <div style="display: flex; gap: 8px; margin-top: 10px;">
-        <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
-        <button class="btn btn-primary" onclick="submitOrder(${discount})">${t('submitOrder')}</button>
-      </div>
-    `);
+    showModal(`<h3>${t('custInfo')}</h3><input type="text" id="m-cust-name" placeholder="${t('custName')}" required><input type="text" id="m-cust-phone" placeholder="${t('phone')}" required><input type="text" id="m-cust-address" placeholder="${t('address')}" required><div style="display: flex; gap: 8px; margin-top: 10px;"><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button><button class="btn btn-primary" onclick="submitOrder(${discount})">${t('submitOrder')}</button></div>`);
   } else {
     const cust = custId ? getCust(custId) : null;
     finalizeSale(cart, discount, deliveryCount * 50, custId, cust);
   }
 }
 
-function submitOrder(discount) {
-  const name = document.getElementById('m-cust-name').value;
-  const phone = document.getElementById('m-cust-phone').value;
+async function submitOrder(discount) {
+  const name = document.getElementById('m-cust-name').value; 
+  const phone = document.getElementById('m-cust-phone').value; 
   const address = document.getElementById('m-cust-address').value;
+  
   if(!name || !phone || !address) return toast('⚠️ يرجى تعبئة جميع الحقول');
-
-  let subtotal = 0;
+  
+  let subtotal = 0; 
   cart.forEach(c => subtotal += c.qty * c.price);
-  const deliveryTotal = deliveryCount * 50;
+  const deliveryTotal = deliveryCount * 50; 
   const total = Math.max(0, subtotal - discount + deliveryTotal);
-
-  const order = { id: uid(), date: nowISO(), items: [...cart], subtotal, discount, delivery: deliveryTotal, total, custName: name, custPhone: phone, custAddress: address, status: 'pending' };
-  DB.orders.push(order); saveDB();
   
-  let msg = `*طلب جديد من ${DB.meta.name}*\nالاسم: ${name}\nالرقم: ${phone}\nالعنوان: ${address}\n\n`;
-  cart.forEach(i => msg += `- ${getProd(i.id).name} (${i.qty}) = ${i.qty * i.price}\n`);
-  if(discount > 0) msg += `خصم: -${discount}\n`;
-  if(deliveryTotal > 0) msg += `توصيل: +${deliveryTotal}\n`;
-  msg += `\n*الإجمالي: ${total} ${DB.meta.currency}*`;
+  const order = { id: String(uid()), date: nowISO(), items: [...cart], subtotal, discount, delivery: deliveryTotal, total, custName: name, custPhone: phone, custAddress: address, status: 'pending' };
   
-  const shopPhone = DB.meta.shopPhone ? DB.meta.shopPhone.replace(/\D/g,'') : '';
+  await saveToCloud("orders", order.id, order);
   
-  closeModal(); cart = []; deliveryCount = 0; 
-  const dInp = document.getElementById('cart-discount'); if(dInp) dInp.value = '';
+  closeModal(); 
+  cart = []; 
+  deliveryCount = 0; 
+  const dInp = document.getElementById('cart-discount'); 
+  if(dInp) dInp.value = ''; 
   renderPOS();
-  
-  if(shopPhone) { window.open(`https://wa.me/${shopPhone}?text=${encodeURIComponent(msg)}`, '_blank'); toast('✅ تم إرسال الطلب'); } 
-  else { toast('⚠️ الطلب محفوظ، لكن رقم واتساب المحل غير موجود.'); }
+  toast('✅ تم إرسال الطلب للمحل بنجاح!');
 }
 
-function finalizeSale(items, discount, delivery, custId, cust) {
+async function finalizeSale(items, discount, delivery, custId, cust) {
   let subtotal = 0, totalCost = 0;
-  items.forEach(c => {
+  for (let c of items) {
     const p = DB.products.find(x => x.id === c.id);
-    if(p) p.stock = Number((p.stock - c.qty).toFixed(2));
-    subtotal += c.qty * c.price; totalCost += c.qty * c.cost;
-  });
+    if(p) { 
+      p.stock = Number((p.stock - c.qty).toFixed(2)); 
+      await saveToCloud("products", p.id, p); 
+    }
+    subtotal += c.qty * c.price; 
+    totalCost += c.qty * c.cost;
+  }
   const total = Math.max(0, subtotal - discount + delivery);
-  const sale = { id: uid(), date: nowISO(), items: [...items], total, totalCost, discount, delivery, customerId: custId || null, paid: custId ? 0 : total, custName: cust ? cust.name : null, custPhone: cust ? cust.phone : null };
-  DB.sales.push(sale); saveDB();
+  const sale = { id: String(uid()), date: nowISO(), items: [...items], total, totalCost, discount, delivery, customerId: custId || null, paid: custId ? 0 : total, custName: cust ? cust.name : null, custPhone: cust ? cust.phone : null };
+  await saveToCloud("sales", sale.id, sale);
   setTimeout(() => printReceipt(sale), 300);
-  cart = []; deliveryCount = 0; 
-  const dInp = document.getElementById('cart-discount'); if(dInp) dInp.value = '';
-  renderPOS(); toast('✅ ' + t('success'));
+  cart = []; 
+  deliveryCount = 0; 
+  const dInp = document.getElementById('cart-discount'); 
+  if(dInp) dInp.value = '';
+  renderPOS(); 
+  toast('✅ ' + t('success'));
 }
 
-// --- شاشة الطلبات (للمدير) ---
 function renderOrders() {
-  const list = document.getElementById('orders-list');
+  const list = document.getElementById('orders-list'); 
   if(!list) return;
   const pending = DB.orders.filter(o => o.status === 'pending');
-  list.innerHTML = pending.map(o => `
-    <div class="card" style="border-right:4px solid var(--ac);">
-      <div class="row"><b>${o.custName}</b> <span>${o.custPhone}</span></div>
-      <div class="row" style="font-size:12px; color:var(--mu);">${o.custAddress}</div>
-      <div style="margin:10px 0; font-size:14px;">${o.items.map(i => `<div>• ${getProd(i.id).name} × ${i.qty} = ${i.qty * i.price}</div>`).join('')}</div>
-      <div class="row"><b>الإجمالي:</b> <b style="color:var(--ac);">${fmt(o.total)}</b></div>
-      <div class="flex-row" style="margin-top:10px;">
-        <button class="btn btn-success" onclick="acceptOrder(${o.id})">${t('acceptOrder')}</button>
-        <button class="btn btn-danger" onclick="rejectOrder(${o.id})">${t('rejectOrder')}</button>
-      </div>
-    </div>
-  `).join('') || `<p style="text-align:center;">${t('noOrders')}</p>`;
-
-  const badge = document.getElementById('orders-badge');
-  if (badge) {
-    if (pending.length > 0) { badge.style.display = 'inline-block'; badge.textContent = pending.length; } 
-    else { badge.style.display = 'none'; }
-  }
+  list.innerHTML = pending.map(o => `<div class="card" style="border-right:4px solid var(--ac);"><div class="row"><b>${o.custName}</b> <span>${o.custPhone}</span></div><div class="row" style="font-size:12px; color:var(--mu);">${o.custAddress}</div><div style="margin:10px 0; font-size:14px;">${o.items.map(i => `<div>• ${getProd(i.id).name} × ${i.qty} = ${i.qty * i.price}</div>`).join('')}</div><div class="row"><b>الإجمالي:</b> <b style="color:var(--ac);">${fmt(o.total)}</b></div><div class="flex-row" style="margin-top:10px;"><button class="btn btn-success" onclick="acceptOrder('${o.id}')">${t('acceptOrder')}</button><button class="btn btn-danger" onclick="rejectOrder('${o.id}')">${t('rejectOrder')}</button></div></div>`).join('') || `<p style="text-align:center;">${t('noOrders')}</p>`;
+  updateOrdersBadge();
 }
 
-function acceptOrder(id) {
-  const order = DB.orders.find(o => o.id === id);
+async function acceptOrder(id) {
+  const order = DB.orders.find(o => o.id === id); 
   if(!order) return;
-  finalizeSale(order.items, order.discount, order.delivery, null, { name: order.custName, phone: order.custPhone });
-  order.status = 'accepted'; saveDB(); renderOrders(); toast('✅ تم تحويل الطلب لفاتورة');
+  await finalizeSale(order.items, order.discount, order.delivery, null, { name: order.custName, phone: order.custPhone });
+  await deleteFromCloud("orders", id);
+  toast('✅ تم تحويل الطلب لفاتورة');
 }
 
-function rejectOrder(id) {
-  if(!confirm(t('confirmDel'))) return;
-  DB.orders = DB.orders.filter(o => o.id !== id); saveDB(); renderOrders();
+async function rejectOrder(id) { 
+  if(!confirm(t('confirmDel'))) return; 
+  await deleteFromCloud("orders", id); 
 }
 
-// --- شاشة الفواتير ---
 function renderInvoices() {
-  const searchEl = document.getElementById('search-invoice');
-  const list = document.getElementById('invoices-list');
+  const searchEl = document.getElementById('search-invoice'); 
+  const list = document.getElementById('invoices-list'); 
   if(!list) return;
-  const search = searchEl ? searchEl.value.trim() : '';
-  let filtered = DB.sales.slice().reverse();
+  const search = searchEl ? searchEl.value.trim() : ''; 
+  let filtered = DB.sales.slice().reverse(); 
   if (search) filtered = filtered.filter(s => s.id.toString().includes(search));
-
-  list.innerHTML = filtered.slice(0, 50).map(s => {
-    const date = new Date(s.date).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US');
-    const cust = s.customerId ? getCust(s.customerId) : (s.custName ? { name: s.custName } : null);
-    return `
-      <div class="card">
-        <div class="row"><b>${t('invNo')} #${s.id}</b><span>${date}</span></div>
-        <div class="row" style="color:var(--mu); font-size:12px;">
-          <span>${t('cust')}: ${cust ? cust.name : t('cash')}</span>
-          <span>${t('status')}: ${s.paid >= s.total ? t('paid') : t('credit')}</span>
-        </div>
-        <div class="row" style="font-weight:bold; color:var(--ac);"><span>${t('total')}:</span><span>${fmt(s.total)}</span></div>
-        <div class="flex-row" style="margin-top:10px;">
-          <button class="btn btn-ghost" onclick="printReceiptById(${s.id})">${t('print')}</button>
-          <button class="btn btn-danger" onclick="requestPassword(${s.id})">${t('delete')}</button>
-        </div>
-      </div>
-    `;
+  list.innerHTML = filtered.slice(0, 50).map(s => { 
+    const date = new Date(s.date).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US'); 
+    const cust = s.customerId ? getCust(s.customerId) : (s.custName ? { name: s.custName } : null); 
+    return `<div class="card"><div class="row"><b>${t('invNo')} #${s.id}</b><span>${date}</span></div><div class="row" style="color:var(--mu); font-size:12px;"><span>${t('cust')}: ${cust ? cust.name : t('cash')}</span><span>${t('status')}: ${s.paid >= s.total ? t('paid') : t('credit')}</span></div><div class="row" style="font-weight:bold; color:var(--ac);"><span>${t('total')}:</span><span>${fmt(s.total)}</span></div><div class="flex-row" style="margin-top:10px;"><button class="btn btn-ghost" onclick="printReceiptById('${s.id}')">${t('print')}</button><button class="btn btn-danger" onclick="requestPassword('${s.id}')">${t('delete')}</button></div></div>`; 
   }).join('') || `<p style="text-align:center;">${t('noInv')}</p>`;
 }
 
-function requestPassword(saleId) {
-  showModal(`
-    <h3>${t('enterPass')}</h3>
-    <input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:20px; letter-spacing:5px;">
-    <div style="display: flex; gap: 8px; margin-top: 10px;">
-      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
-      <button class="btn btn-danger" onclick="verifyAndDelete(${saleId})">تأكيد الحذف</button>
-    </div>
-  `);
+function requestPassword(saleId) { 
+  showModal(`<h3>${t('enterPass')}</h3><input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:20px; letter-spacing:5px;"><div style="display: flex; gap: 8px; margin-top: 10px;"><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button><button class="btn btn-danger" onclick="verifyAndDelete('${saleId}')">تأكيد الحذف</button></div>`); 
 }
 
-function verifyAndDelete(saleId) {
-  const pass = document.getElementById('m-pass').value;
-  if(pass === DB.meta.adminPass) { closeModal(); deleteSale(saleId); } 
-  else { toast('❌ ' + t('wrongPass')); }
+async function verifyAndDelete(saleId) { 
+  const pass = document.getElementById('m-pass').value; 
+  if(pass === DB.meta.adminPass) { 
+    closeModal(); 
+    const idx = DB.sales.findIndex(s => s.id === saleId); 
+    if(idx > -1) { 
+      for (let item of DB.sales[idx].items) { 
+        const p = DB.products.find(x => x.id === item.id); 
+        if(p) { 
+          p.stock = Number((p.stock + item.qty).toFixed(2)); 
+          await saveToCloud("products", p.id, p); 
+        } 
+      } 
+      await deleteFromCloud("sales", saleId); 
+      toast('✅ تم الحذف'); 
+    } 
+  } else { 
+    toast('❌ ' + t('wrongPass')); 
+  } 
 }
 
-function deleteSale(id) {
-  const idx = DB.sales.findIndex(s => s.id === id);
-  if(idx > -1) {
-    DB.sales[idx].items.forEach(item => {
-      const p = DB.products.find(x => x.id === item.id);
-      if(p) p.stock = Number((p.stock + item.qty).toFixed(2));
-    });
-    DB.sales.splice(idx, 1); saveDB(); renderInvoices(); toast('✅ تم الحذف');
-  }
-}
-
-// --- شاشة المخزون ---
 function renderInventory() {
-  const buyProd = document.getElementById('buy-prod');
+  const buyProd = document.getElementById('buy-prod'); 
   if(buyProd) buyProd.innerHTML = DB.products.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
-  const list = document.getElementById('inventory-list');
+  const list = document.getElementById('inventory-list'); 
   if(!list) return;
-  list.innerHTML = `<h3>${t('currentProds')}</h3>` + DB.products.map(p => `
-    <div class="row" style="flex-direction:column; align-items:flex-start; gap:5px;">
-      <div style="display:flex; justify-content:space-between; width:100%;">
-        <b>${p.name}</b><span style="color:${p.stock <= 0 ? 'var(--bad)' : 'var(--ok)'}">${t('stock')}: ${p.stock}</span>
-      </div>
-      <div style="display:flex; justify-content:space-between; width:100%; font-size:12px; color:var(--mu);">
-        <span>${t('cost')}: ${fmt(p.cost)}</span><span>${t('price')}: ${fmt(p.price)}</span>
-      </div>
-      <button class="btn btn-danger" style="padding:5px; font-size:12px; width:auto;" onclick="requestPasswordProd(${p.id})">${t('delProd')}</button>
-    </div>
-  `).join('');
+  list.innerHTML = `<h3>${t('currentProds')}</h3>` + DB.products.map(p => `<div class="row" style="flex-direction:column; align-items:flex-start; gap:5px;"><div style="display:flex; justify-content:space-between; width:100%;"><b>${p.name}</b><span style="color:${p.stock <= 0 ? 'var(--bad)' : 'var(--ok)'}">${t('stock')}: ${p.stock}</span></div><div style="display:flex; justify-content:space-between; width:100%; font-size:12px; color:var(--mu);"><span>${t('cost')}: ${fmt(p.cost)}</span><span>${t('price')}: ${fmt(p.price)}</span></div><button class="btn btn-danger" style="padding:5px; font-size:12px; width:auto;" onclick="requestPasswordProd('${p.id}')">${t('delProd')}</button></div>`).join('');
 }
 
-function requestPasswordProd(prodId) {
-  showModal(`
-    <h3>أدخل كلمة السر لحذف المنتج:</h3>
-    <input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:20px;">
-    <div style="display: flex; gap: 8px; margin-top: 10px;">
-      <button class="btn btn-ghost" onclick="closeModal()">إلغاء</button>
-      <button class="btn btn-danger" onclick="verifyAndDeleteProd(${prodId})">تأكيد الحذف</button>
-    </div>
-  `);
+function requestPasswordProd(prodId) { 
+  showModal(`<h3>أدخل كلمة السر لحذف المنتج:</h3><input type="password" id="m-pass" placeholder="****" style="text-align:center; font-size:20px;"><div style="display: flex; gap: 8px; margin-top: 10px;"><button class="btn btn-ghost" onclick="closeModal()">إلغاء</button><button class="btn btn-danger" onclick="verifyAndDeleteProd('${prodId}')">تأكيد الحذف</button></div>`); 
 }
 
-function verifyAndDeleteProd(prodId) {
-  const pass = document.getElementById('m-pass').value;
-  if(pass === DB.meta.adminPass) {
-    closeModal(); DB.products = DB.products.filter(p => p.id !== prodId);
-    saveDB(); renderInventory(); toast('✅');
-  } else { toast('❌ ' + t('wrongPass')); }
+async function verifyAndDeleteProd(prodId) { 
+  const pass = document.getElementById('m-pass').value; 
+  if(pass === DB.meta.adminPass) { 
+    closeModal(); 
+    await deleteFromCloud("products", prodId); 
+    toast('✅'); 
+  } else { 
+    toast('❌ ' + t('wrongPass')); 
+  } 
 }
 
-function addProduct() {
-  const name = document.getElementById('new-prod-name').value;
-  const cost = parseFloat(document.getElementById('new-prod-cost').value) || 0;
-  const price = parseFloat(document.getElementById('new-prod-price').value) || 0;
-  const cat = document.getElementById('new-prod-cat').value;
+async function addProduct() {
+  const name = document.getElementById('new-prod-name').value; 
+  const cost = parseFloat(document.getElementById('new-prod-cost').value) || 0; 
+  const price = parseFloat(document.getElementById('new-prod-price').value) || 0; 
+  const cat = document.getElementById('new-prod-cat').value; 
   const unit = document.getElementById('new-prod-unit').value;
   if (!name) return toast('⚠️');
-  DB.products.push({ id: uid(), name, cost, price, cat, unit, stock: 0 });
-  saveDB(); renderInventory(); document.getElementById('new-prod-name').value = '';
+  const newProd = { id: String(uid()), name, cost, price, cat, unit, stock: 0 };
+  await saveToCloud("products", newProd.id, newProd);
+  document.getElementById('new-prod-name').value = ''; 
+  toast('✅ تم إضافة المنتج سحابياً');
+}
+
+async function buyStock() {
+  const prodId = document.getElementById('buy-prod').value; 
+  const qty = parseFloat(document.getElementById('buy-qty').value); 
+  const cost = parseFloat(document.getElementById('buy-cost').value);
+  if (!prodId || !qty || qty <= 0) return toast('⚠️');
+  const p = DB.products.find(x => x.id == prodId); 
+  p.stock = Number((p.stock + qty).toFixed(2)); 
+  if (cost > 0) p.cost = cost;
+  await saveToCloud("products", p.id, p);
+  document.getElementById('buy-qty').value = ''; 
   toast('✅');
 }
 
-function buyStock() {
-  const prodId = document.getElementById('buy-prod').value;
-  const qty = parseFloat(document.getElementById('buy-qty').value);
-  const cost = parseFloat(document.getElementById('buy-cost').value);
-  if (!prodId || !qty || qty <= 0) return toast('⚠️');
-  const p = DB.products.find(x => x.id == prodId);
-  p.stock = Number((p.stock + qty).toFixed(2));
-  if (cost > 0) p.cost = cost; 
-  saveDB(); document.getElementById('buy-qty').value = ''; renderInventory(); toast('✅');
-}
-
-// --- شاشة الديون ---
 function renderDebts() {
-  const list = document.getElementById('debts-list');
+  const list = document.getElementById('debts-list'); 
   if(!list) return;
-  list.innerHTML = DB.customers.map(c => {
-    let debt = 0;
-    DB.sales.filter(s => s.customerId === c.id).forEach(s => debt += (s.total - s.paid));
-    const waText = encodeURIComponent(`مرحباً ${c.name}، رصيدك المستحق لدى ${DB.meta.name} هو: ${debt.toFixed(2)} ${DB.meta.currency}`);
-    const waLink = c.phone ? `https://wa.me/${c.phone.replace(/\D/g,'')}?text=${waText}` : '#';
-    return `
-      <div class="card">
-        <div class="row"><b>${c.name}</b><b style="color:${debt > 0 ? 'var(--bad)' : 'var(--ok)'}">${fmt(debt)}</b></div>
-        <div class="flex-row" style="margin-top:10px;">
-          <input type="number" id="pay-${c.id}" placeholder="${t('pay')}" style="margin:0;">
-          <button class="btn btn-success" onclick="payDebt(${c.id})">${t('pay')}</button>
-        </div>
-        ${c.phone ? `<a href="${waLink}" target="_blank" class="btn btn-ghost" style="margin-top:10px; text-decoration:none; background:#25D366; color:#fff;">${t('remind')}</a>` : ''}
-      </div>
-    `;
+  list.innerHTML = DB.customers.map(c => { 
+    let debt = 0; 
+    DB.sales.filter(s => s.customerId === c.id).forEach(s => debt += (s.total - s.paid)); 
+    const waText = encodeURIComponent(`مرحباً ${c.name}، رصيدك المستحق لدى ${DB.meta.name} هو: ${debt.toFixed(2)} ${DB.meta.currency}`); 
+    const waLink = c.phone ? `https://wa.me/${c.phone.replace(/\D/g,'')}?text=${waText}` : '#'; 
+    return `<div class="card"><div class="row"><b>${c.name}</b><b style="color:${debt > 0 ? 'var(--bad)' : 'var(--ok)'}">${fmt(debt)}</b></div><div class="flex-row" style="margin-top:10px;"><input type="number" id="pay-${c.id}" placeholder="${t('pay')}" style="margin:0;"><button class="btn btn-success" onclick="payDebt('${c.id}')">${t('pay')}</button></div>${c.phone ? `<a href="${waLink}" target="_blank" class="btn btn-ghost" style="margin-top:10px; text-decoration:none; background:#25D366; color:#fff;">${t('remind')}</a>` : ''}</div>`; 
   }).join('') || `<p style="text-align:center;">${t('noCust')}</p>`;
 }
 
-function addCustomer() {
-  const name = document.getElementById('new-cust-name').value;
+async function addCustomer() {
+  const name = document.getElementById('new-cust-name').value; 
   const phone = document.getElementById('new-cust-phone').value;
   if (!name) return toast('⚠️');
-  DB.customers.push({ id: uid(), name, phone });
-  saveDB(); document.getElementById('new-cust-name').value = ''; document.getElementById('new-cust-phone').value = ''; renderDebts(); toast('✅');
+  const newCust = { id: String(uid()), name, phone };
+  await saveToCloud("customers", newCust.id, newCust);
+  document.getElementById('new-cust-name').value = ''; 
+  document.getElementById('new-cust-phone').value = ''; 
+  toast('✅');
 }
 
-function payDebt(id) {
+async function payDebt(id) {
   const amount = parseFloat(document.getElementById('pay-' + id).value);
   if (!amount || amount <= 0) return toast('⚠️');
   const unpaid = DB.sales.filter(s => s.customerId === id && s.paid < s.total).sort((a,b) => new Date(a.date) - new Date(b.date));
   let remaining = amount;
-  for (let s of unpaid) {
-    if (remaining <= 0) break;
-    const owed = s.total - s.paid;
-    const pay = Math.min(owed, remaining);
-    s.paid += pay; remaining -= pay;
+  for (let s of unpaid) { 
+    if (remaining <= 0) break; 
+    const owed = s.total - s.paid; 
+    const pay = Math.min(owed, remaining); 
+    s.paid += pay; 
+    remaining -= pay; 
+    await saveToCloud("sales", s.id, s); 
   }
-  saveDB(); renderDebts(); toast('✅');
+  toast('✅');
 }
 
-// --- شاشة التقارير ---
 function renderReports() {
-  const today = todayStr();
+  const today = todayStr(); 
   let totalSales = 0, totalCost = 0;
   DB.sales.filter(s => s.date.startsWith(today)).forEach(s => { totalSales += s.total; totalCost += s.totalCost; });
   const expenses = DB.expenses.filter(e => e.date.startsWith(today)).reduce((a,b) => a + b.amount, 0);
-  
   if(document.getElementById('rep-sales')) document.getElementById('rep-sales').textContent = fmt(totalSales);
   if(document.getElementById('rep-cost')) document.getElementById('rep-cost').textContent = fmt(totalCost);
   if(document.getElementById('rep-exp')) document.getElementById('rep-exp').textContent = fmt(expenses);
@@ -781,112 +638,105 @@ function renderReports() {
   if(document.getElementById('ui-shop-name')) document.getElementById('ui-shop-name').textContent = DB.meta.name;
 }
 
-function addExpense() {
-  const desc = document.getElementById('exp-desc').value;
+async function addExpense() {
+  const desc = document.getElementById('exp-desc').value; 
   const amount = parseFloat(document.getElementById('exp-amount').value);
   if (!desc || !amount) return toast('⚠️');
-  DB.expenses.push({ id: uid(), date: nowISO(), desc, amount });
-  saveDB(); document.getElementById('exp-desc').value = ''; document.getElementById('exp-amount').value = ''; renderReports(); toast('✅');
+  const newExp = { id: String(uid()), date: nowISO(), desc, amount };
+  await saveToCloud("expenses", newExp.id, newExp);
+  document.getElementById('exp-desc').value = ''; 
+  document.getElementById('exp-amount').value = ''; 
+  toast('✅');
 }
 
-function saveSettings() {
+async function saveSettings() {
   DB.meta.name = document.getElementById('set-shop-name').value || 'Shop';
   DB.meta.currency = document.getElementById('set-currency').value || 'ل.س';
   DB.meta.shopPhone = document.getElementById('set-shop-phone').value || '';
   DB.meta.adminPass = document.getElementById('set-admin-pass').value || '2003';
-  saveDB(); 
-  if(document.getElementById('ui-shop-name')) document.getElementById('ui-shop-name').textContent = DB.meta.name; 
+  await saveToCloud("settings", "main", DB.meta);
+  document.getElementById('ui-shop-name').textContent = DB.meta.name; 
   toast('✅ ' + t('success'));
 }
 
-// ==========================================
-// 4. النوافذ المنبثقة والطباعة
-// ==========================================
-function showModal(html) {
-  document.getElementById('modal-content').innerHTML = html;
-  document.getElementById('modal-container').classList.add('active');
+function showModal(html) { 
+  document.getElementById('modal-content').innerHTML = html; 
+  document.getElementById('modal-container').classList.add('active'); 
 }
 
-function closeModal() {
-  document.getElementById('modal-container').classList.remove('active');
+function closeModal() { 
+  document.getElementById('modal-container').classList.remove('active'); 
 }
 
-function printReceiptById(id) {
-  const sale = DB.sales.find(s => s.id === id);
-  if (sale) printReceipt(sale);
+function printReceiptById(id) { 
+  const sale = DB.sales.find(s => s.id === id); 
+  if (sale) printReceipt(sale); 
 }
 
 function printReceipt(sale) {
-  const printArea = document.getElementById('print-area');
-  const cust = sale.customerId ? getCust(sale.customerId) : (sale.custName ? { name: sale.custName } : null);
+  const printArea = document.getElementById('print-area'); 
+  const cust = sale.customerId ? getCust(sale.customerId) : (sale.custName ? { name: sale.custName } : null); 
   const dateStr = new Date(sale.date).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US');
-  
-  let itemsHtml = sale.items.map(i => {
-    const p = getProd(i.id);
-    return `<tr><td>${p.name}</td><td>${i.qty}</td><td>${i.price}</td><td>${i.qty * i.price}</td></tr>`;
+  let itemsHtml = sale.items.map(i => { 
+    const p = getProd(i.id); 
+    return `<tr><td>${p.name}</td><td>${i.qty}</td><td>${i.price}</td><td>${i.qty * i.price}</td></tr>`; 
   }).join('');
-
-  printArea.innerHTML = `
-    <div style="text-align:center; margin-bottom:20px;">
-      <h2 style="margin:0;">${DB.meta.name}</h2>
-      <p style="margin:5px 0;">${t('invNo')}: ${sale.id}</p>
-      <p style="margin:5px 0;">${dateStr}</p>
-      ${cust ? `<p style="margin:5px 0;">${t('cust')}: ${cust.name}</p>` : ''}
-    </div>
-    <table style="width:100%; border-collapse:collapse; text-align:center; font-size:14px;">
-      <thead><tr style="border-bottom:1px solid #000;"><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
-      <tbody>${itemsHtml}</tbody>
-    </table>
-    <div style="text-align:left; margin-top:20px; font-size:16px; font-weight:bold;">
-      ${sale.discount > 0 ? `<p>Discount: -${fmt(sale.discount)}</p>` : ''}
-      ${sale.delivery > 0 ? `<p>Delivery: +${fmt(sale.delivery)}</p>` : ''}
-      <p>${t('total')}: ${fmt(sale.total)}</p>
-      <p>Paid: ${fmt(sale.paid)}</p>
-      <p>Remaining: ${fmt(sale.total - sale.paid)}</p>
-    </div>
-    <div style="text-align:center; margin-top:30px; font-size:12px;"><p>Thank You!</p></div>
-  `;
+  printArea.innerHTML = `<div style="text-align:center; margin-bottom:20px;"><h2 style="margin:0;">${DB.meta.name}</h2><p style="margin:5px 0;">${t('invNo')}: ${sale.id}</p><p style="margin:5px 0;">${dateStr}</p>${cust ? `<p style="margin:5px 0;">${t('cust')}: ${cust.name}</p>` : ''}</div><table style="width:100%; border-collapse:collapse; text-align:center; font-size:14px;"><thead><tr style="border-bottom:1px solid #000;"><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${itemsHtml}</tbody></table><div style="text-align:left; margin-top:20px; font-size:16px; font-weight:bold;">${sale.discount > 0 ? `<p>Discount: -${fmt(sale.discount)}</p>` : ''}${sale.delivery > 0 ? `<p>Delivery: +${fmt(sale.delivery)}</p>` : ''}<p>${t('total')}: ${fmt(sale.total)}</p><p>Paid: ${fmt(sale.paid)}</p><p>Remaining: ${fmt(sale.total - sale.paid)}</p></div><div style="text-align:center; margin-top:30px; font-size:12px;"><p>Thank You!</p></div>`;
   window.print();
 }
 
-function exportData() {
-  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `backup_${todayStr()}.json`; a.click(); URL.revokeObjectURL(a.href); toast('✅');
+function exportData() { 
+  const blob = new Blob([JSON.stringify(DB, null, 2)], { type: "application/json" }); 
+  const a = document.createElement('a'); 
+  a.href = URL.createObjectURL(blob); 
+  a.download = `backup_${todayStr()}.json`; 
+  a.click(); 
+  URL.revokeObjectURL(a.href); 
+  toast('✅'); 
 }
 
-function importData(event) {
-  const file = event.target.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    try {
-      const imported = JSON.parse(e.target.result);
-      if (imported.products && imported.sales) {
-        if(confirm(t('confirmDel'))) { DB = imported; saveDB(); location.reload(); }
-      } else alert('Invalid file!');
-    } catch (err) { alert('Error reading file.'); }
-  };
-  reader.readAsText(file);
+function importData(event) { 
+  const file = event.target.files[0]; 
+  if (!file) return; 
+  const reader = new FileReader(); 
+  reader.onload = e => { 
+    try { 
+      const imported = JSON.parse(e.target.result); 
+      if (imported.products && imported.sales) { 
+        if(confirm(t('confirmDel'))) { 
+          DB = imported; 
+          saveDB(); 
+          location.reload(); 
+        } 
+      } else alert('Invalid file!'); 
+    } catch (err) { 
+      alert('Error reading file.'); 
+    } 
+  }; 
+  reader.readAsText(file); 
 }
 
-function wipeData() {
-  if(confirm(t('confirmDel'))) {
-    localStorage.removeItem('fruj_system_db'); location.reload();
-  }
+function wipeData() { 
+  if(confirm('سيتم حذف البيانات المحلية فقط. السحابة آمنة.')) { 
+    localStorage.clear(); 
+    location.reload(); 
+  } 
 }
 
-// ==========================================
-// 5. التشغيل الأولي
-// ==========================================
+function saveDB() { 
+  try { 
+    localStorage.setItem('fruj_system_db', JSON.stringify(DB)); 
+  } catch(e) {} 
+}
+
 window.onload = () => {
   try {
     if (localStorage.getItem('fruj_theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    
     document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
-    document.documentElement.lang = currentLang;
+    document.documentElement.lang = currentLang; 
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     
-    loadDB();
+    listenToCloud(); // تشغيل الاتصال بالسحابة
     
     const isCustomerView = window.location.hash === '#customer';
     if(isCustomerView) {
@@ -900,17 +750,10 @@ window.onload = () => {
     } else {
       document.getElementById('checkout-btn').textContent = t('checkout');
     }
-
     switchTab('pos');
   } catch (e) {
-    document.body.innerHTML = `
-      <div style="padding:20px; text-align:center; font-family:sans-serif;">
-        <h2 style="color:red;">حدث خطأ في تحميل النظام</h2>
-        <p style="color:#555;">${e.message}</p>
-        <p>قد يكون السبب وجود بيانات قديمة في هاتفك تتعارض مع التحديث الجديد.</p>
-        <button onclick="localStorage.clear(); location.reload();" style="padding:15px; background:#e53e3e; color:white; border:none; border-radius:8px; font-size:16px; font-weight:bold; margin-top:20px;">مسح البيانات وإعادة التشغيل</button>
-      </div>
-    `;
+    document.getElementById('loading-overlay').style.display = 'none';
+    console.error(e);
   }
 };
 </script>
